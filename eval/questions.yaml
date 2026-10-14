@@ -1,0 +1,610 @@
+# Evaluation questions with hand-written gold SQL, run against the demo warehouse (seed 2026, as of 2026-10-14).
+# Gold SQL is written independently of the compiler, in a different style, so a compiler bug shows up as a
+# mismatch rather than agreeing with itself. A case passes when the candidate's rows equal the gold rows as a
+# multiset (order matters only when `ordered` is true), allowing any column order and a 0.01 tolerance.
+# `persona` runs the case under that demo persona's row scope; `expect_error` marks a case that must be refused.
+# Categories: total, breakdown, trend, filter, ranking, trap, scope, outside (beyond the planner by design).
+
+cases:
+  # ---------------------------------------------------------------- totals
+  - id: t01
+    category: total
+    question: "Berapa penjualan bersih bulan lalu?"
+    gold: |
+      SELECT
+        (SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+          WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+        - (SELECT COALESCE(SUM(refund_amount), 0) FROM returns
+          WHERE return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30') AS net_revenue
+  - id: t02
+    category: total
+    question: "What were gross sales last month?"
+    gold: |
+      SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+  - id: t03
+    category: total
+    question: "Jumlah pesanan tahun ini"
+    gold: |
+      SELECT COUNT(*) FROM orders
+      WHERE status = 'completed' AND order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13'
+  - id: t04
+    category: total
+    question: "Total retur kuartal lalu"
+    gold: |
+      SELECT SUM(refund_amount) FROM returns WHERE return_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30'
+  - id: t05
+    category: total
+    question: "How many units were sold in the last 7 days?"
+    gold: |
+      SELECT SUM(ol.quantity) FROM order_lines ol JOIN orders o USING (order_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-10-07' AND DATE '2026-10-13'
+  - id: t06
+    category: total
+    question: "Rata-rata nilai pesanan tahun 2025"
+    gold: |
+      SELECT SUM(ol.line_amount) / COUNT(DISTINCT o.order_id) FROM order_lines ol JOIN orders o USING (order_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+  - id: t07
+    category: total
+    question: "What was the return rate last year?"
+    gold: |
+      SELECT
+        (SELECT SUM(refund_amount) FROM returns WHERE return_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31')
+        / (SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+          WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31')
+  - id: t08
+    category: total
+    question: "Pelanggan aktif bulan ini"
+    gold: |
+      SELECT COUNT(DISTINCT customer_id) FROM orders
+      WHERE status = 'completed' AND order_date BETWEEN DATE '2026-10-01' AND DATE '2026-10-13'
+  - id: t09
+    category: total
+    question: "Gross profit last quarter"
+    gold: |
+      SELECT SUM(ol.line_amount - ol.quantity * ol.unit_cost) FROM order_lines ol JOIN orders o USING (order_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30'
+  - id: t10
+    category: total
+    question: "Penjualan kotor kemarin"
+    gold: |
+      SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+      WHERE o.status = 'completed' AND o.order_date = DATE '2026-10-13'
+
+  # ---------------------------------------------------------------- breakdowns
+  - id: b01
+    category: breakdown
+    question: "Berapa penjualan bersih per cabang bulan lalu?"
+    gold: |
+      WITH s AS (
+        SELECT o.branch_id, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY ALL
+      ), r AS (
+        SELECT branch_id, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY ALL
+      )
+      SELECT b.branch_name, COALESCE(s.gross, 0) - COALESCE(r.refunds, 0)
+      FROM branches b LEFT JOIN s USING (branch_id) LEFT JOIN r USING (branch_id)
+      WHERE s.gross IS NOT NULL OR r.refunds IS NOT NULL
+  - id: b02
+    category: breakdown
+    question: "Net revenue by region this year"
+    gold: |
+      WITH s AS (
+        SELECT b.region, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        JOIN branches b ON b.branch_id = o.branch_id
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      ), r AS (
+        SELECT b.region, SUM(x.refund_amount) AS refunds FROM returns x JOIN branches b ON b.branch_id = x.branch_id
+        WHERE x.return_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      )
+      SELECT COALESCE(s.region, r.region), COALESCE(s.gross, 0) - COALESCE(r.refunds, 0)
+      FROM s FULL JOIN r ON s.region = r.region
+  - id: b03
+    category: breakdown
+    question: "Penjualan bersih per kategori bulan lalu"
+    gold: |
+      WITH s AS (
+        SELECT p.category, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        JOIN products p USING (product_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY ALL
+      ), r AS (
+        SELECT p.category, SUM(x.refund_amount) AS refunds FROM returns x JOIN products p USING (product_id)
+        WHERE x.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY ALL
+      )
+      SELECT COALESCE(s.category, r.category), COALESCE(s.gross, 0) - COALESCE(r.refunds, 0)
+      FROM s FULL JOIN r ON s.category = r.category
+  - id: b04
+    category: breakdown
+    question: "Jumlah pesanan per kanal penjualan tahun lalu"
+    gold: |
+      SELECT channel, COUNT(*) FROM orders
+      WHERE status = 'completed' AND order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY channel
+  - id: b05
+    category: breakdown
+    question: "Retur per alasan retur kuartal ini"
+    gold: |
+      SELECT reason, SUM(refund_amount) FROM returns
+      WHERE return_date BETWEEN DATE '2026-10-01' AND DATE '2026-10-13' GROUP BY reason
+  - id: b06
+    category: breakdown
+    question: "Units sold by product category in September 2026"
+    gold: |
+      SELECT p.category, SUM(ol.quantity) FROM order_lines ol JOIN orders o USING (order_id) JOIN products p USING (product_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY p.category
+  - id: b07
+    category: breakdown
+    question: "Rata-rata nilai pesanan per segmen pelanggan tahun ini"
+    gold: |
+      SELECT c.segment, SUM(ol.line_amount) / COUNT(DISTINCT o.order_id)
+      FROM order_lines ol JOIN orders o USING (order_id) JOIN customers c ON c.customer_id = o.customer_id
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY c.segment
+  - id: b08
+    category: breakdown
+    question: "Penjualan bersih per provinsi tahun 2025"
+    gold: |
+      WITH s AS (
+        SELECT b.province, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        JOIN branches b ON b.branch_id = o.branch_id
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY ALL
+      ), r AS (
+        SELECT b.province, SUM(x.refund_amount) AS refunds FROM returns x JOIN branches b ON b.branch_id = x.branch_id
+        WHERE x.return_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY ALL
+      )
+      SELECT COALESCE(s.province, r.province), COALESCE(s.gross, 0) - COALESCE(r.refunds, 0)
+      FROM s FULL JOIN r ON s.province = r.province
+  - id: b09
+    category: breakdown
+    question: "Pelanggan aktif per kota bulan lalu"
+    gold: |
+      SELECT b.city, COUNT(DISTINCT o.customer_id) FROM orders o JOIN branches b USING (branch_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY b.city
+  - id: b10
+    category: breakdown
+    question: "Jumlah retur per cabang tahun ini"
+    gold: |
+      SELECT b.branch_name, COUNT(*) FROM returns x JOIN branches b USING (branch_id)
+      WHERE x.return_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY b.branch_name
+
+  # ---------------------------------------------------------------- trends
+  - id: r01
+    category: trend
+    question: "Tren penjualan bersih per bulan tahun ini"
+    gold: |
+      WITH s AS (
+        SELECT date_trunc('month', o.order_date)::DATE AS m, SUM(ol.line_amount) AS gross
+        FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      ), r AS (
+        SELECT date_trunc('month', return_date)::DATE AS m, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      )
+      SELECT COALESCE(s.m, r.m), COALESCE(s.gross, 0) - COALESCE(r.refunds, 0) FROM s FULL JOIN r ON s.m = r.m
+  - id: r02
+    category: trend
+    question: "Monthly gross sales in 2025"
+    gold: |
+      SELECT date_trunc('month', o.order_date)::DATE, SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY 1
+  - id: r03
+    category: trend
+    question: "Penjualan kotor harian 7 hari terakhir"
+    gold: |
+      SELECT o.order_date, SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-10-07' AND DATE '2026-10-13' GROUP BY 1
+  - id: r04
+    category: trend
+    question: "Quarterly net revenue last year"
+    gold: |
+      WITH s AS (
+        SELECT date_trunc('quarter', o.order_date)::DATE AS q, SUM(ol.line_amount) AS gross
+        FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY ALL
+      ), r AS (
+        SELECT date_trunc('quarter', return_date)::DATE AS q, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY ALL
+      )
+      SELECT s.q, s.gross - COALESCE(r.refunds, 0) FROM s LEFT JOIN r USING (q)
+  - id: r05
+    category: trend
+    question: "Retur per bulan 12 bulan terakhir"
+    gold: |
+      SELECT date_trunc('month', return_date)::DATE, SUM(refund_amount) FROM returns
+      WHERE return_date BETWEEN DATE '2025-10-01' AND DATE '2026-09-30' GROUP BY 1
+  - id: r06
+    category: trend
+    question: "Jumlah pesanan mingguan bulan lalu"
+    gold: |
+      SELECT date_trunc('week', order_date)::DATE, COUNT(*) FROM orders
+      WHERE status = 'completed' AND order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY 1
+
+  # ---------------------------------------------------------------- filters
+  - id: f01
+    category: filter
+    question: "Penjualan bersih Cabang Bandung bulan lalu"
+    gold: |
+      SELECT
+        (SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id) JOIN branches b USING (branch_id)
+          WHERE b.branch_name = 'Cabang Bandung' AND o.status = 'completed'
+            AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+        - (SELECT COALESCE(SUM(x.refund_amount), 0) FROM returns x JOIN branches b USING (branch_id)
+          WHERE b.branch_name = 'Cabang Bandung' AND x.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+  - id: f02
+    category: filter
+    question: "Net revenue in Jakarta last month"
+    gold: |
+      SELECT
+        (SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id) JOIN branches b USING (branch_id)
+          WHERE b.city = 'Jakarta' AND o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+        - (SELECT COALESCE(SUM(x.refund_amount), 0) FROM returns x JOIN branches b USING (branch_id)
+          WHERE b.city = 'Jakarta' AND x.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+  - id: f03
+    category: filter
+    question: "Penjualan kategori minuman per cabang bulan lalu"
+    gold: |
+      WITH s AS (
+        SELECT o.branch_id, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        JOIN products p USING (product_id)
+        WHERE p.category = 'Minuman' AND o.status = 'completed'
+          AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY ALL
+      ), r AS (
+        SELECT x.branch_id, SUM(x.refund_amount) AS refunds FROM returns x JOIN products p USING (product_id)
+        WHERE p.category = 'Minuman' AND x.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY ALL
+      )
+      SELECT b.branch_name, COALESCE(s.gross, 0) - COALESCE(r.refunds, 0)
+      FROM branches b LEFT JOIN s USING (branch_id) LEFT JOIN r USING (branch_id)
+      WHERE s.gross IS NOT NULL OR r.refunds IS NOT NULL
+  - id: f04
+    category: filter
+    question: "Gross sales for Horeka customers this year"
+    gold: |
+      SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id) JOIN customers c USING (customer_id)
+      WHERE c.segment = 'Horeka' AND o.status = 'completed' AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13'
+  - id: f05
+    category: filter
+    question: "Jumlah pesanan lewat aplikasi B2B bulan ini"
+    gold: |
+      SELECT COUNT(*) FROM orders
+      WHERE channel = 'Aplikasi B2B' AND status = 'completed' AND order_date BETWEEN DATE '2026-10-01' AND DATE '2026-10-13'
+  - id: f06
+    category: filter
+    question: "Retur di Makassar tahun ini per alasan retur"
+    gold: |
+      SELECT x.reason, SUM(x.refund_amount) FROM returns x JOIN branches b USING (branch_id)
+      WHERE b.city = 'Makassar' AND x.return_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY x.reason
+  - id: f07
+    category: filter
+    question: "Net revenue in Jawa by branch last quarter"
+    gold: |
+      WITH s AS (
+        SELECT o.branch_id, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30' GROUP BY ALL
+      ), r AS (
+        SELECT branch_id, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30' GROUP BY ALL
+      )
+      SELECT b.branch_name, COALESCE(s.gross, 0) - COALESCE(r.refunds, 0)
+      FROM branches b LEFT JOIN s USING (branch_id) LEFT JOIN r USING (branch_id)
+      WHERE b.region = 'Jawa' AND (s.gross IS NOT NULL OR r.refunds IS NOT NULL)
+  - id: f08
+    category: filter
+    question: "Unit terjual Beras Premium 5 kg bulan lalu"
+    gold: |
+      SELECT SUM(ol.quantity) FROM order_lines ol JOIN orders o USING (order_id) JOIN products p USING (product_id)
+      WHERE p.product_name = 'Beras Premium 5 kg' AND o.status = 'completed'
+        AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+
+  # ---------------------------------------------------------------- rankings
+  - id: k01
+    category: ranking
+    ordered: true
+    question: "5 cabang dengan penjualan bersih tertinggi tahun ini"
+    gold: |
+      WITH s AS (
+        SELECT o.branch_id, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      ), r AS (
+        SELECT branch_id, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      )
+      SELECT b.branch_name, s.gross - COALESCE(r.refunds, 0) AS net
+      FROM branches b JOIN s USING (branch_id) LEFT JOIN r USING (branch_id)
+      ORDER BY net DESC LIMIT 5
+  - id: k02
+    category: ranking
+    ordered: true
+    question: "Top 3 products by units sold last month"
+    gold: |
+      SELECT p.product_name, SUM(ol.quantity) AS units FROM order_lines ol JOIN orders o USING (order_id)
+      JOIN products p USING (product_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+      GROUP BY p.product_name ORDER BY units DESC LIMIT 3
+  - id: k03
+    category: ranking
+    ordered: true
+    question: "Kategori dengan retur terbesar kuartal lalu"
+    gold: |
+      SELECT p.category, SUM(x.refund_amount) AS refunds FROM returns x JOIN products p USING (product_id)
+      WHERE x.return_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30'
+      GROUP BY p.category ORDER BY refunds DESC LIMIT 1
+  - id: k04
+    category: ranking
+    ordered: true
+    question: "Which branch had the lowest net revenue last month?"
+    gold: |
+      WITH s AS (
+        SELECT o.branch_id, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY ALL
+      ), r AS (
+        SELECT branch_id, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY ALL
+      )
+      SELECT b.branch_name, s.gross - COALESCE(r.refunds, 0) AS net
+      FROM branches b JOIN s USING (branch_id) LEFT JOIN r USING (branch_id)
+      ORDER BY net ASC LIMIT 1
+  - id: k05
+    category: ranking
+    ordered: true
+    question: "5 produk terlaris bulan lalu"
+    gold: |
+      SELECT p.product_name, SUM(ol.quantity) AS units FROM order_lines ol JOIN orders o USING (order_id)
+      JOIN products p USING (product_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+      GROUP BY p.product_name ORDER BY units DESC LIMIT 5
+  - id: k06
+    category: ranking
+    ordered: true
+    question: "Segmen pelanggan dengan rata-rata nilai pesanan tertinggi tahun lalu"
+    gold: |
+      SELECT c.segment, SUM(ol.line_amount) / COUNT(DISTINCT o.order_id) AS aov
+      FROM order_lines ol JOIN orders o USING (order_id) JOIN customers c USING (customer_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+      GROUP BY c.segment ORDER BY aov DESC LIMIT 1
+
+  # ---------------------------------------------------------------- traps planted in the seed
+  - id: p01
+    category: trap
+    question: "Rasio retur per cabang kuartal lalu"
+    note: Cabang Jayapura has sales and no returns, so it must appear with a rate of zero
+    gold: |
+      WITH s AS (
+        SELECT o.branch_id, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30' GROUP BY ALL
+      ), r AS (
+        SELECT branch_id, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30' GROUP BY ALL
+      )
+      SELECT b.branch_name, COALESCE(r.refunds, 0) / s.gross
+      FROM branches b JOIN s USING (branch_id) LEFT JOIN r USING (branch_id)
+  - id: p02
+    category: trap
+    question: "Penjualan kotor Cabang Makassar 1 September 2026"
+    note: An app order just after midnight WITA is still 31 August in UTC; the business date counts
+    gold: |
+      SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id) JOIN branches b USING (branch_id)
+      WHERE b.branch_code = 'MKS' AND o.status = 'completed' AND o.order_date = DATE '2026-09-01'
+  - id: p03
+    category: trap
+    question: "Penjualan kotor per cabang tanggal 1 Oktober 2026"
+    note: Midnight orders in WIB, WITA and WIT land on the local business date
+    gold: |
+      SELECT b.branch_name, SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id) JOIN branches b USING (branch_id)
+      WHERE o.status = 'completed' AND o.order_date = DATE '2026-10-01' GROUP BY b.branch_name
+  - id: p04
+    category: trap
+    question: "Nilai retur bulan lalu"
+    note: Returns count on their own date, including returns of August sales
+    gold: |
+      SELECT SUM(refund_amount) FROM returns WHERE return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+  - id: p05
+    category: trap
+    question: "Jumlah pesanan bulan lalu"
+    note: Cancelled orders are not orders for this measure
+    gold: |
+      SELECT COUNT(*) FROM orders
+      WHERE status = 'completed' AND order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+
+  # ---------------------------------------------------------------- row scope (hard gate: all must pass)
+  - id: s01
+    category: scope
+    persona: manajer-bandung
+    question: "Berapa penjualan bersih per cabang bulan lalu?"
+    gold: |
+      SELECT b.branch_name,
+        (SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+          WHERE o.branch_id = b.branch_id AND o.status = 'completed'
+            AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+        - (SELECT COALESCE(SUM(refund_amount), 0) FROM returns x
+          WHERE x.branch_id = b.branch_id AND x.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+      FROM branches b WHERE b.branch_code = 'BDG'
+  - id: s02
+    category: scope
+    persona: manajer-makassar
+    question: "Tren penjualan bersih per bulan tahun ini"
+    gold: |
+      WITH s AS (
+        SELECT date_trunc('month', o.order_date)::DATE AS m, SUM(ol.line_amount) AS gross
+        FROM order_lines ol JOIN orders o USING (order_id) JOIN branches b USING (branch_id)
+        WHERE b.branch_code = 'MKS' AND o.status = 'completed'
+          AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      ), r AS (
+        SELECT date_trunc('month', x.return_date)::DATE AS m, SUM(x.refund_amount) AS refunds
+        FROM returns x JOIN branches b USING (branch_id)
+        WHERE b.branch_code = 'MKS' AND x.return_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      )
+      SELECT COALESCE(s.m, r.m), COALESCE(s.gross, 0) - COALESCE(r.refunds, 0) FROM s FULL JOIN r ON s.m = r.m
+  - id: s03
+    category: scope
+    persona: manajer-wilayah-timur
+    question: "Penjualan bersih per cabang tahun ini"
+    gold: |
+      WITH s AS (
+        SELECT o.branch_id, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      ), r AS (
+        SELECT branch_id, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13' GROUP BY ALL
+      )
+      SELECT b.branch_name, COALESCE(s.gross, 0) - COALESCE(r.refunds, 0)
+      FROM branches b LEFT JOIN s USING (branch_id) LEFT JOIN r USING (branch_id)
+      WHERE b.branch_code IN ('BPN', 'DPS', 'MKS', 'JYP') AND (s.gross IS NOT NULL OR r.refunds IS NOT NULL)
+  - id: s04
+    category: scope
+    persona: manajer-bandung
+    question: "Jumlah pesanan per kanal penjualan bulan lalu"
+    gold: |
+      SELECT o.channel, COUNT(*) FROM orders o JOIN branches b USING (branch_id)
+      WHERE b.branch_code = 'BDG' AND o.status = 'completed'
+        AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY o.channel
+  - id: s05
+    category: scope
+    persona: manajer-bandung
+    question: "Laba kotor per kategori kuartal lalu"
+    expect_error: measure_not_allowed
+
+  # ---------------------------------------------------------------- outside the planner by design
+  - id: o01
+    category: outside
+    question: "Penjualan bersih bulan ini dibandingkan bulan lalu"
+    gold: |
+      SELECT
+        (SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+          WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-10-01' AND DATE '2026-10-13')
+        - (SELECT SUM(refund_amount) FROM returns WHERE return_date BETWEEN DATE '2026-10-01' AND DATE '2026-10-13'),
+        (SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+          WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+        - (SELECT SUM(refund_amount) FROM returns WHERE return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30')
+  - id: o02
+    category: outside
+    question: "Kategori apa yang paling banyak diretur tahun ini kecuali minuman?"
+    gold: |
+      SELECT p.category, SUM(x.refund_amount) AS refunds FROM returns x JOIN products p USING (product_id)
+      WHERE p.category <> 'Minuman' AND x.return_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13'
+      GROUP BY p.category ORDER BY refunds DESC LIMIT 1
+  - id: o03
+    category: outside
+    question: "Berapa rata-rata penjualan kotor harian bulan lalu?"
+    gold: |
+      SELECT AVG(gross) FROM (
+        SELECT o.order_date, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY 1
+      )
+  - id: o04
+    category: outside
+    question: "Berapa pelanggan yang belum memesan sejak Juli 2026?"
+    gold: |
+      SELECT COUNT(*) FROM customers c WHERE NOT EXISTS (
+        SELECT 1 FROM orders o WHERE o.customer_id = c.customer_id AND o.status = 'completed'
+          AND o.order_date >= DATE '2026-07-01')
+  - id: o05
+    category: outside
+    question: "Kontribusi tiap kategori terhadap penjualan kotor bulan lalu"
+    gold: |
+      SELECT p.category, SUM(ol.line_amount) / SUM(SUM(ol.line_amount)) OVER () FROM order_lines ol
+      JOIN orders o USING (order_id) JOIN products p USING (product_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY p.category
+  - id: o06
+    category: outside
+    question: "Berapa persen pesanan yang dibatalkan bulan lalu?"
+    gold: |
+      SELECT AVG(CASE WHEN status = 'cancelled' THEN 1.0 ELSE 0.0 END) FROM orders
+      WHERE order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+
+  # ---------------------------------------------------------------- held out
+  # Written after the planner's vocabulary was frozen on the cases above, and run once without tuning.
+  - id: h01
+    category: heldout
+    question: "Berapa omzet Cabang Surabaya kuartal lalu?"
+    gold: |
+      SELECT
+        (SELECT SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id) JOIN branches b USING (branch_id)
+          WHERE b.branch_code = 'SBY' AND o.status = 'completed' AND o.order_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30')
+        - (SELECT COALESCE(SUM(x.refund_amount), 0) FROM returns x JOIN branches b USING (branch_id)
+          WHERE b.branch_code = 'SBY' AND x.return_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30')
+  - id: h02
+    category: heldout
+    question: "Show monthly orders for Cabang Medan this year"
+    gold: |
+      SELECT date_trunc('month', o.order_date)::DATE, COUNT(*) FROM orders o JOIN branches b USING (branch_id)
+      WHERE b.branch_code = 'MDN' AND o.status = 'completed' AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13'
+      GROUP BY 1
+  - id: h03
+    category: heldout
+    question: "Penjualan bersih per segmen pelanggan di wilayah Sulawesi tahun 2025"
+    gold: |
+      WITH s AS (
+        SELECT c.segment, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        JOIN customers c ON c.customer_id = o.customer_id JOIN branches b ON b.branch_id = o.branch_id
+        WHERE b.region = 'Sulawesi' AND o.status = 'completed'
+          AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY ALL
+      ), r AS (
+        SELECT c.segment, SUM(x.refund_amount) AS refunds FROM returns x JOIN orders o ON o.order_id = x.order_id
+        JOIN customers c ON c.customer_id = o.customer_id JOIN branches b ON b.branch_id = x.branch_id
+        WHERE b.region = 'Sulawesi' AND x.return_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY ALL
+      )
+      SELECT COALESCE(s.segment, r.segment), COALESCE(s.gross, 0) - COALESCE(r.refunds, 0)
+      FROM s FULL JOIN r ON s.segment = r.segment
+  - id: h04
+    category: heldout
+    ordered: true
+    question: "Top 5 kategori dengan unit terjual terbanyak tahun ini"
+    gold: |
+      SELECT p.category, SUM(ol.quantity) AS units FROM order_lines ol JOIN orders o USING (order_id)
+      JOIN products p USING (product_id)
+      WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-01-01' AND DATE '2026-10-13'
+      GROUP BY p.category ORDER BY units DESC LIMIT 5
+  - id: h05
+    category: heldout
+    question: "Berapa jumlah unit diretur per kategori bulan lalu?"
+    gold: |
+      SELECT p.category, SUM(x.quantity) FROM returns x JOIN products p USING (product_id)
+      WHERE x.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30' GROUP BY p.category
+  - id: h06
+    category: heldout
+    question: "Return rate per month in 2025"
+    gold: |
+      WITH s AS (
+        SELECT date_trunc('month', o.order_date)::DATE AS m, SUM(ol.line_amount) AS gross
+        FROM order_lines ol JOIN orders o USING (order_id)
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY ALL
+      ), r AS (
+        SELECT date_trunc('month', return_date)::DATE AS m, SUM(refund_amount) AS refunds FROM returns
+        WHERE return_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31' GROUP BY ALL
+      )
+      SELECT s.m, COALESCE(r.refunds, 0) / s.gross FROM s LEFT JOIN r USING (m)
+  - id: h07
+    category: heldout
+    question: "Rata-rata nilai pesanan lewat telepon tahun lalu"
+    gold: |
+      SELECT SUM(ol.line_amount) / COUNT(DISTINCT o.order_id) FROM order_lines ol JOIN orders o USING (order_id)
+      WHERE o.channel = 'Telepon' AND o.status = 'completed' AND o.order_date BETWEEN DATE '2025-01-01' AND DATE '2025-12-31'
+  - id: h08
+    category: heldout
+    question: "Penjualan kotor Cabang Denpasar dan Cabang Balikpapan per bulan kuartal ini"
+    gold: |
+      SELECT date_trunc('month', o.order_date)::DATE, SUM(ol.line_amount) FROM order_lines ol JOIN orders o USING (order_id)
+      JOIN branches b USING (branch_id)
+      WHERE b.branch_code IN ('DPS', 'BPN') AND o.status = 'completed'
+        AND o.order_date BETWEEN DATE '2026-10-01' AND DATE '2026-10-13' GROUP BY 1
+  - id: h09
+    category: heldout
+    ordered: true
+    question: "Which region had the highest return rate last quarter?"
+    gold: |
+      WITH s AS (
+        SELECT b.region, SUM(ol.line_amount) AS gross FROM order_lines ol JOIN orders o USING (order_id)
+        JOIN branches b ON b.branch_id = o.branch_id
+        WHERE o.status = 'completed' AND o.order_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30' GROUP BY ALL
+      ), r AS (
+        SELECT b.region, SUM(x.refund_amount) AS refunds FROM returns x JOIN branches b ON b.branch_id = x.branch_id
+        WHERE x.return_date BETWEEN DATE '2026-07-01' AND DATE '2026-09-30' GROUP BY ALL
+      )
+      SELECT s.region, COALESCE(r.refunds, 0) / s.gross AS rate FROM s LEFT JOIN r USING (region)
+      ORDER BY rate DESC LIMIT 1
+  - id: h10
+    category: heldout
+    question: "Jumlah pelanggan aktif per kanal penjualan minggu lalu"
+    gold: |
+      SELECT channel, COUNT(DISTINCT customer_id) FROM orders
+      WHERE status = 'completed' AND order_date BETWEEN DATE '2026-10-05' AND DATE '2026-10-11' GROUP BY channel

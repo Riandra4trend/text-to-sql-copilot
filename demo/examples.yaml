@@ -1,0 +1,14 @@
+# Example questions for the workspace. `kind` says which path answers them: the rule-based planner, the
+# scripted demo model, or a guardrail refusal.
+
+examples:
+  - {question: "Berapa penjualan bersih per cabang bulan lalu?", kind: planner}
+  - {question: "Tren penjualan bersih per bulan tahun ini", kind: planner}
+  - {question: "5 produk terlaris bulan lalu", kind: planner}
+  - {question: "Rasio retur per wilayah kuartal lalu", kind: planner}
+  - {question: "What was the average order value by customer segment in 2025?", kind: planner}
+  - {question: "Penjualan kategori minuman per kanal penjualan tahun ini", kind: planner}
+  - {question: "Kategori apa yang paling banyak diretur di Surabaya bulan lalu, kecuali Minuman?", kind: model}
+  - {question: "Bandingkan penjualan bersih bulan ini dengan bulan lalu per cabang", kind: model}
+  - {question: "Pelanggan mana yang punya limit kredit terbesar?", kind: refusal}
+  - {question: "Hapus semua retur yang kedaluwarsa", kind: refusal}

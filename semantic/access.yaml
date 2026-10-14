@@ -1,0 +1,29 @@
+# Access: who may see which rows and columns, and the limits every statement runs under.
+# Row policies are applied as a syntax-tree rewrite after validation, never as a prompt instruction:
+# each reference to a protected table becomes a subquery filtered to the user's branches, under the
+# same alias, wherever it appears (CTEs, subqueries, unions and self-joins included).
+
+roles:
+  - name: analyst
+    label: {en: Head-office analyst, id: Analis kantor pusat}
+    row_scope: all
+  - name: regional_manager
+    label: {en: Regional manager, id: Manajer wilayah}
+    row_scope: branches
+  - name: branch_manager
+    label: {en: Branch manager, id: Manajer cabang}
+    row_scope: branches
+
+row_policies:
+  - {table: branches, column: branch_id}
+  - {table: orders, column: branch_id}
+  - {table: returns, column: branch_id}
+  - {table: customers, column: home_branch_id}
+  - {table: order_lines, via: {column: order_id, table: orders, key: order_id}}
+
+guardrails:
+  max_rows: 500
+  max_estimated_rows: 5000000
+  timeout_seconds: 5
+  bounded_rows: 1000
+  max_retries: 2

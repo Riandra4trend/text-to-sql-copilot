@@ -1,0 +1,118 @@
+.figure {
+	margin: 0;
+	min-width: 0;
+}
+
+.view {
+	margin: 0;
+	padding: var(--space-3) 0;
+	overflow: auto;
+	max-height: 420px;
+	background: var(--color-sunken);
+	font-family: var(--font-mono);
+	font-size: 12.5px;
+	line-height: 1.6;
+	color: var(--color-ink);
+	counter-reset: line;
+}
+
+.line {
+	display: flex;
+	min-width: max-content;
+	padding-right: var(--space-4);
+	border-left: 3px solid transparent;
+}
+
+.injected {
+	background: var(--color-guardrail-soft);
+	border-left-color: var(--color-guardrail);
+}
+
+.gutter {
+	flex: none;
+	width: 36px;
+	padding-right: var(--space-3);
+	color: var(--color-muted);
+	text-align: right;
+	user-select: none;
+	opacity: 0.75;
+}
+
+.code {
+	white-space: pre;
+}
+
+.keyword {
+	color: var(--sql-keyword);
+	font-weight: 600;
+}
+
+.function {
+	color: var(--sql-function);
+}
+
+.string {
+	color: var(--sql-string);
+}
+
+.number {
+	color: var(--sql-number);
+}
+
+.comment {
+	color: var(--sql-comment);
+	font-style: italic;
+}
+
+.identifier,
+.punctuation,
+.space {
+	color: inherit;
+}
+
+.editor {
+	position: relative;
+	height: 300px;
+	border: 1px solid var(--color-rule-strong);
+	border-radius: var(--radius-2);
+	background: var(--color-sunken);
+	overflow: hidden;
+}
+
+.editor:focus-within {
+	box-shadow: var(--focus-ring);
+	border-color: var(--color-accent);
+}
+
+.mirror,
+.input {
+	position: absolute;
+	inset: 0;
+	margin: 0;
+	padding: var(--space-3);
+	border: none;
+	font-family: var(--font-mono);
+	font-size: 12.5px;
+	line-height: 1.6;
+	tab-size: 2;
+	white-space: pre;
+	overflow: auto;
+}
+
+.mirror {
+	pointer-events: none;
+	color: var(--color-ink);
+}
+
+.input {
+	resize: none;
+	background: transparent;
+	color: transparent;
+	caret-color: var(--color-ink);
+	outline: none;
+}
+
+.input::selection {
+	background: rgba(67, 56, 202, 0.2);
+	color: transparent;
+}

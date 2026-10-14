@@ -1,0 +1,243 @@
+# Measures and dimensions: one governed definition per business term, with its owner and its synonyms.
+# A base measure aggregates one fact entity; a derived measure combines base measures by a formula.
+# Base measures keep their own date column, so returns count on the day they were booked.
+# Bare "penjualan", "sales" and "omzet" mean net revenue: the finance team's governed default.
+
+measures:
+  - name: gross_sales
+    label: {en: Gross sales, id: Penjualan kotor}
+    kind: base
+    entity: order_lines
+    aggregation: sum
+    expression: line_amount
+    filters: [{column: orders.status, equals: completed}]
+    time: orders.order_date
+    format: idr
+    owner: {team: Finance, contact: Financial controller}
+    definition:
+      en: order line amounts after line discounts and excluding PPN, for completed orders, dated by the order's business date in the branch's time zone
+      id: nilai baris pesanan setelah diskon dan tanpa PPN, untuk pesanan selesai, menurut tanggal bisnis pesanan di zona waktu cabang
+    synonyms: [penjualan kotor, omzet kotor, penjualan bruto, gross sales, gross revenue]
+
+  - name: returns_amount
+    label: {en: Returns, id: Retur}
+    kind: base
+    entity: returns
+    aggregation: sum
+    expression: refund_amount
+    time: returns.return_date
+    format: idr
+    owner: {team: Finance, contact: Financial controller}
+    definition:
+      en: refunds for returned units, counted on the return's own business date rather than the original sale's
+      id: pengembalian dana untuk unit yang diretur, dihitung pada tanggal bisnis retur itu sendiri, bukan tanggal penjualannya
+    synonyms: [retur, nilai retur, total retur, pengembalian, pengembalian barang, returns, return value, refunds]
+
+  - name: net_revenue
+    label: {en: Net revenue, id: Penjualan bersih}
+    kind: derived
+    formula: gross_sales - returns_amount
+    format: idr
+    owner: {team: Finance, contact: Financial controller}
+    definition:
+      en: gross sales minus returns, each on its own date, so a return reduces the period it was booked in
+      id: penjualan kotor dikurangi retur, masing-masing pada tanggalnya sendiri, sehingga retur mengurangi periode saat retur dicatat
+    synonyms: [penjualan bersih, pendapatan bersih, omzet bersih, omzet, penjualan, pendapatan, net revenue, net sales, revenue, sales]
+
+  - name: order_count
+    label: {en: Orders, id: Jumlah pesanan}
+    kind: base
+    entity: order_lines
+    aggregation: count_distinct
+    expression: order_id
+    filters: [{column: orders.status, equals: completed}]
+    time: orders.order_date
+    format: count
+    owner: {team: Sales operations, contact: Sales operations lead}
+    definition:
+      en: completed orders, counted once each, on the order's business date
+      id: pesanan selesai, masing-masing dihitung sekali, pada tanggal bisnis pesanan
+    synonyms: [jumlah pesanan, banyak pesanan, jumlah order, jumlah transaksi, pesanan, order, transaksi, orders, number of orders, order count]
+
+  - name: units_sold
+    label: {en: Units sold, id: Unit terjual}
+    kind: base
+    entity: order_lines
+    aggregation: sum
+    expression: quantity
+    filters: [{column: orders.status, equals: completed}]
+    time: orders.order_date
+    format: units
+    owner: {team: Sales operations, contact: Sales operations lead}
+    definition:
+      en: units on completed order lines, in each product's own pack
+      id: unit pada baris pesanan selesai, dalam kemasan masing-masing produk
+    synonyms: [unit terjual, jumlah unit, kuantitas terjual, volume penjualan, unit, units sold, quantity sold, units,
+               volume]
+
+  - name: active_customers
+    label: {en: Active customers, id: Pelanggan aktif}
+    kind: base
+    entity: order_lines
+    aggregation: count_distinct
+    expression: orders.customer_id
+    filters: [{column: orders.status, equals: completed}]
+    time: orders.order_date
+    format: count
+    owner: {team: Sales operations, contact: Sales operations lead}
+    definition:
+      en: distinct customers with at least one completed order in the period
+      id: pelanggan berbeda yang memiliki setidaknya satu pesanan selesai dalam periode
+    synonyms: [pelanggan aktif, jumlah pelanggan, banyak pelanggan, active customers, number of customers,
+               customer count, how many customers]
+
+  - name: average_order_value
+    label: {en: Average order value, id: Rata-rata nilai pesanan}
+    kind: derived
+    formula: gross_sales / order_count
+    format: idr
+    owner: {team: Sales operations, contact: Sales operations lead}
+    definition:
+      en: gross sales divided by completed orders
+      id: penjualan kotor dibagi jumlah pesanan selesai
+    synonyms: [rata-rata nilai pesanan, nilai rata-rata pesanan, rata-rata pesanan, average order value, aov, basket size]
+
+  - name: return_rate
+    label: {en: Return rate, id: Rasio retur}
+    kind: derived
+    formula: returns_amount / gross_sales
+    format: percent
+    owner: {team: Finance, contact: Financial controller}
+    definition:
+      en: returns divided by gross sales for the same period, each on its own date
+      id: retur dibagi penjualan kotor pada periode yang sama, masing-masing pada tanggalnya sendiri
+    synonyms: [rasio retur, tingkat retur, persentase retur, return rate, return ratio]
+
+  - name: gross_profit
+    label: {en: Gross profit, id: Laba kotor}
+    kind: base
+    entity: order_lines
+    aggregation: sum
+    expression: line_amount - quantity * unit_cost
+    filters: [{column: orders.status, equals: completed}]
+    time: orders.order_date
+    format: idr
+    visible_to: [analyst]
+    owner: {team: Finance, contact: Financial controller}
+    definition:
+      en: gross sales minus the cost of the units sold at the time of sale, before returns
+      id: penjualan kotor dikurangi biaya unit terjual pada saat penjualan, sebelum retur
+    synonyms: [laba kotor, margin kotor, keuntungan kotor, gross profit, gross margin]
+
+  - name: returned_units
+    label: {en: Returned units, id: Unit diretur}
+    kind: base
+    entity: returns
+    aggregation: sum
+    expression: quantity
+    time: returns.return_date
+    format: units
+    owner: {team: Supply chain, contact: Supply chain planner}
+    definition:
+      en: units returned, on the return's business date
+      id: unit yang diretur, pada tanggal bisnis retur
+    synonyms: [unit diretur, unit retur, jumlah unit retur, returned units]
+
+  - name: return_count
+    label: {en: Return lines, id: Jumlah retur}
+    kind: base
+    entity: returns
+    aggregation: count_distinct
+    expression: return_id
+    time: returns.return_date
+    format: count
+    owner: {team: Supply chain, contact: Supply chain planner}
+    definition:
+      en: returned order lines, counted once each, on the return's business date
+      id: baris pesanan yang diretur, masing-masing dihitung sekali, pada tanggal bisnis retur
+    synonyms: [jumlah retur, banyak retur, jumlah pengembalian, number of returns, return count]
+
+dimensions:
+  - name: branch
+    label: {en: Branch, id: Cabang}
+    column: branches.branch_name
+    synonyms: [cabang, kantor cabang, branch, branches]
+    members: true
+    member_synonyms:
+      Cabang Jakarta Barat: [jakarta barat, jakbar]
+      Cabang Jakarta Utara: [jakarta utara, jakut]
+
+  - name: city
+    label: {en: City, id: Kota}
+    column: branches.city
+    synonyms: [kota, city, cities]
+    members: true
+    member_synonyms:
+      Jakarta: [jkt]
+      Surabaya: [sby]
+      Bandung: [bdg]
+      Makassar: [mks]
+
+  - name: province
+    label: {en: Province, id: Provinsi}
+    column: branches.province
+    synonyms: [provinsi, province, provinces]
+    members: true
+
+  - name: region
+    label: {en: Region, id: Wilayah}
+    column: branches.region
+    synonyms: [wilayah, region, regions, pulau, island]
+    members: true
+    member_synonyms:
+      Jawa: [java]
+      Sumatera: [sumatra]
+      Bali dan Nusa Tenggara: [bali nusa tenggara, nusa tenggara]
+
+  - name: category
+    label: {en: Category, id: Kategori}
+    column: products.category
+    synonyms: [kategori, kategori produk, category, categories, product category]
+    members: true
+    member_synonyms:
+      Minuman: [beverages, drinks]
+      Makanan Ringan: [snacks, camilan]
+      Susu dan Olahan: [susu, dairy]
+      Bahan Pokok: [sembako, staples]
+
+  - name: product
+    label: {en: Product, id: Produk}
+    column: products.product_name
+    synonyms: [produk, barang, sku, product, products]
+    members: true
+
+  - name: channel
+    label: {en: Sales channel, id: Kanal penjualan}
+    column: orders.channel
+    synonyms: [kanal, kanal penjualan, saluran penjualan, channel, channels, sales channel]
+    members: true
+    member_synonyms:
+      Aplikasi B2B: [aplikasi, aplikasi b2b, app, b2b, online]
+      Sales Lapangan: [sales lapangan, field sales, salesman]
+      Telepon: [telepon, telpon, phone]
+
+  - name: customer_segment
+    label: {en: Customer segment, id: Segmen pelanggan}
+    column: customers.segment
+    synonyms: [segmen, segmen pelanggan, tipe pelanggan, jenis pelanggan, segment, customer segment, customer type]
+    members: true
+    member_synonyms:
+      Toko Kelontong: [kelontong, warung]
+      Horeka: [horeca, hotel restoran kafe]
+      Grosir: [wholesale, wholesaler, wholesalers]
+
+  - name: return_reason
+    label: {en: Return reason, id: Alasan retur}
+    column: returns.reason
+    synonyms: [alasan retur, alasan, return reason, reason, reasons]
+    members: true
+    member_synonyms:
+      Kedaluwarsa: [kadaluarsa, kadaluwarsa, expired]
+      Rusak saat pengiriman: [rusak, damaged]
+      Salah kirim: [wrong item]
+      Kelebihan stok: [overstock]

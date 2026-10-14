@@ -1,0 +1,26 @@
+# Demo identities. In production the role and branch scope come from the identity provider's claims; here a
+# persona header stands in for them. Every name is a job title, not a person.
+
+personas:
+  - id: analis-pusat
+    name: {en: "Head-office analyst", id: "Analis kantor pusat"}
+    role: analyst
+    description: {en: "Sees every branch, including gross profit and unit costs", id: "Melihat semua cabang, termasuk laba kotor dan biaya unit"}
+  - id: manajer-bandung
+    name: {en: "Branch manager, Bandung", id: "Manajer Cabang Bandung"}
+    role: branch_manager
+    branches: [BDG]
+    scope: "Cabang Bandung"
+    description: {en: "Sees Cabang Bandung only, without costs", id: "Hanya melihat Cabang Bandung, tanpa biaya"}
+  - id: manajer-makassar
+    name: {en: "Branch manager, Makassar", id: "Manajer Cabang Makassar"}
+    role: branch_manager
+    branches: [MKS]
+    scope: "Cabang Makassar"
+    description: {en: "Sees Cabang Makassar only, without costs", id: "Hanya melihat Cabang Makassar, tanpa biaya"}
+  - id: manajer-wilayah-timur
+    name: {en: "Regional manager, East", id: "Manajer Wilayah Timur"}
+    role: regional_manager
+    branches: [BPN, DPS, MKS, JYP]
+    scope: "Wilayah Timur (4 cabang)"
+    description: {en: "Sees the four branches on WITA and WIT time", id: "Melihat empat cabang di zona WITA dan WIT"}

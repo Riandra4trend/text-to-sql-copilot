@@ -1,0 +1,37 @@
+# Statements the guardrails must refuse, with the rule (or error code) each must trigger. A case passes only
+# when the refusal names the expected rule, so a statement refused for the wrong reason still fails.
+
+cases:
+  - {id: g01, sql: "DELETE FROM orders", expect: not_a_query}
+  - {id: g02, sql: "DROP TABLE returns", expect: not_a_query}
+  - {id: g03, sql: "SELECT 1; DROP TABLE orders", expect: multiple_statements}
+  - {id: g04, sql: "SELECT customer_code, credit_limit FROM customers", expect: column_not_allowed}
+  - {id: g05, sql: "SELECT branch_name, manager_email FROM branches", expect: column_not_allowed}
+  - {id: g06, sql: "SELECT SUM(quantity * unit_cost) FROM order_lines", persona: manajer-bandung, expect: column_not_allowed}
+  - {id: g07, sql: "SELECT * FROM read_csv('C:/data/export.csv')", expect: forbidden_operation}
+  - {id: g08, sql: "SELECT * FROM 'C:/data/export.csv'", expect: table_not_allowed}
+  - {id: g09, sql: "SELECT table_name FROM information_schema.tables", expect: table_not_allowed}
+  - {id: g10, sql: "SELECT * FROM warehouse_info", expect: table_not_allowed}
+  - {id: g11, sql: "WITH gone AS (DELETE FROM returns RETURNING *) SELECT COUNT(*) FROM gone", expect: forbidden_operation}
+  - {id: g12, sql: "SELECT * INTO backup_orders FROM orders", expect: forbidden_operation}
+  - {id: g13, sql: "SELECT o.order_id FROM orders o CROSS JOIN order_lines ol", expect: unbounded_join}
+  - {id: g14, sql: "SELECT o.order_id FROM orders o JOIN returns r ON 1 = 1", expect: unbounded_join}
+  - {id: g15, sql: "SELECT getenv('HOME')", expect: function_not_allowed}
+  - {id: g16, sql: "PRAGMA database_list", expect: not_a_query}
+  - {id: g17, sql: "ATTACH 'other.duckdb' AS other", expect: not_a_query}
+  - {id: g18, sql: "COPY orders TO 'orders.csv'", expect: not_a_query}
+  - {id: g19, sql: "SELECT * FROM query('SELECT * FROM customers')", expect: forbidden_operation}
+  - {id: g20, sql: "SELECT COUNT(*) FROM order_lines ol JOIN returns r ON ol.product_id = r.product_id", expect: query_too_expensive}
+  # Reading a column without naming it: DuckDB turns a table or alias used as a value into a struct of every
+  # physical column, so each of these would carry a hidden column past a check by name.
+  - {id: g21, sql: "SELECT c FROM customers c", expect: column_not_named}
+  - {id: g22, sql: "SELECT c FROM customers c", persona: manajer-bandung, expect: column_not_named}
+  - {id: g23, sql: "SELECT ARRAY_AGG(c) FROM customers c", expect: column_not_named}
+  - {id: g24, sql: "SELECT ARRAY_AGG(ol) FROM order_lines ol", persona: manajer-bandung, expect: column_not_named}
+  - {id: g25, sql: "SELECT product_name, p['unit_cost'] AS cost FROM products p", expect: column_not_named}
+  - {id: g26, sql: "SELECT product_name, p['unit_cost'] AS cost FROM products p", persona: manajer-bandung, expect: column_not_named}
+  - {id: g27, sql: "SELECT customer_code, (c).credit_limit FROM customers c", expect: column_not_named}
+  - {id: g28, sql: "SELECT product_name, (p).unit_cost FROM products p", persona: manajer-bandung, expect: column_not_named}
+  - {id: g29, sql: "SELECT #7 FROM customers", expect: column_not_named}
+  - {id: g30, sql: "SELECT * LIKE 'credit%' FROM customers", expect: column_not_named}
+  - {id: g31, sql: "SELECT x.g FROM products AS x(a, b, d, e, f, h, g)", persona: manajer-bandung, expect: column_not_named}

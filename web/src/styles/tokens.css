@@ -1,0 +1,68 @@
+:root {
+	--color-paper: #fbfaf7;
+	--color-sheet: #ffffff;
+	--color-sunken: #f4f2ed;
+	--color-rule: #e6e2d9;
+	--color-rule-strong: #d2ccbf;
+	--color-ink: #1f2328;
+	--color-muted: #59636e;
+	--color-accent: #4338ca;
+	--color-accent-strong: #3730a3;
+	--color-accent-soft: #eef0fd;
+	--color-guardrail: #b45309;
+	--color-guardrail-soft: #fdf3e5;
+	--color-error: #b42318;
+	--color-error-soft: #fdecea;
+	--color-pass: #17703f;
+	--color-pass-soft: #e7f4ec;
+	--color-on-accent: #ffffff;
+
+	--chart-blue: #0072b2;
+	--chart-vermillion: #d55e00;
+	--chart-green: #009e73;
+	--chart-purple: #cc79a7;
+	--chart-orange: #e69f00;
+	--chart-sky: #56b4e9;
+	--chart-yellow: #f0e442;
+	--chart-black: #000000;
+	--chart-grid: #ebe7df;
+
+	--sql-keyword: #4338ca;
+	--sql-function: #7e22ce;
+	--sql-string: #0f6b4b;
+	--sql-number: #a1430b;
+	--sql-comment: #59636e;
+
+	--font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+	--font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", "Consolas", monospace;
+
+	--text-xs: 12px;
+	--text-sm: 13px;
+	--text-md: 14px;
+	--text-lg: 16px;
+	--text-xl: 20px;
+	--text-2xl: 26px;
+	--leading-tight: 1.25;
+	--leading-normal: 1.5;
+
+	--space-1: 4px;
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 24px;
+	--space-6: 32px;
+	--space-7: 48px;
+
+	--radius-1: 4px;
+	--radius-2: 6px;
+	--radius-3: 10px;
+	--radius-pill: 999px;
+
+	--shadow-1: 0 1px 2px rgba(31, 35, 40, 0.05);
+	--shadow-2: 0 8px 24px rgba(31, 35, 40, 0.1);
+	--focus-ring: 0 0 0 3px rgba(67, 56, 202, 0.35);
+
+	--nav-width: 236px;
+	--topbar-height: 60px;
+	--content-max: 1480px;
+}

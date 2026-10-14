@@ -1,0 +1,20 @@
+[project]
+name = "retail-warehouse"
+version = "0.1.0"
+description = "Synthetic retail and distribution warehouse in DuckDB: schema, deterministic seed and its command line"
+requires-python = ">=3.12,<3.13"
+dependencies = ["sql-copilot", "duckdb>=1.1"]
+
+[project.scripts]
+copilot-seed = "retail_warehouse.cli:main"
+
+[tool.uv.sources]
+sql-copilot = { workspace = true }
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "retail_warehouse"
+module-root = ""

@@ -1,0 +1,90 @@
+# Language: how questions are normalised before matching. The planner answers only when every content
+# word resolves to a measure, dimension, member, grain, period or ranking word; a word left over sends the
+# question to the language model, so the planner never answers a question it only half read.
+
+abbreviations:
+  brp: berapa
+  bln: bulan
+  thn: tahun
+  tgl: tanggal
+  yg: yang
+  dgn: dengan
+  utk: untuk
+  cab: cabang
+  pnj: penjualan
+  penj: penjualan
+  jml: jumlah
+  rata2: rata-rata
+  kmrn: kemarin
+  mgg: minggu
+  msg2: masing-masing
+  tdk: tidak
+  per-cabang: per cabang
+  per-bulan: per bulan
+
+suffixes: [nya, lah, kah]
+
+fillers:
+  id: [berapa, apa, apakah, bagaimana, tampilkan, tunjukkan, lihat, lihatkan, sebutkan, berikan, beri, tolong,
+       mohon, saya, aku, kami, kita, ingin, mau, minta, tahu, yang, dan, di, ke, dari, untuk, pada, dalam, dengan,
+       oleh, adalah, ada, total, jumlah, nilai, data, angka, laporan, semua, seluruh, per, tiap, setiap, masing-masing, mana,
+       selama, periode, berdasarkan, menurut, atas, berapakah, sih, dong, ya, hasil, tercatat, punya, buat,
+       lewat, melalui, via, sebanyak, sebesar]
+  en: [what, which, how, much, many, is, was, were, are, the, a, an, of, for, in, "on", at, to, by, per, each,
+       every, show, me, give, list, tell, please, our, my, all, total, value, during, from, and, with, did, do,
+       does, we, have, had, across, split, broken, down, get, find, see, report, numbers, via]
+
+# Qualifiers: nouns the planner may skip because they only qualify a member or a measure ("pelanggan Horeka",
+# "unit terjual"), but which still count for retrieval, where they point at the right tables.
+qualifiers: [pelanggan, terjual, customers, customer, sold]
+
+ranking:
+  desc: [tertinggi, terbesar, terbanyak, teratas, paling tinggi, paling besar, paling banyak, top, highest,
+         largest, biggest, most, best, terbaik]
+  asc: [terendah, terkecil, tersedikit, terbawah, paling rendah, paling kecil, paling sedikit, bottom, lowest,
+        smallest, least, worst, terburuk]
+  count_suffixes: [besar, teratas, terbawah]
+  implied_measures:
+    terlaris: units_sold
+    paling laku: units_sold
+    best-selling: units_sold
+    best selling: units_sold
+    top-selling: units_sold
+
+number_words:
+  satu: 1
+  dua: 2
+  tiga: 3
+  empat: 4
+  lima: 5
+  enam: 6
+  tujuh: 7
+  delapan: 8
+  sembilan: 9
+  sepuluh: 10
+  one: 1
+  two: 2
+  three: 3
+  four: 4
+  five: 5
+  six: 6
+  seven: 7
+  eight: 8
+  nine: 9
+  ten: 10
+
+handover_reasons:
+  negation: [kecuali, selain, tanpa, bukan, tidak, except, excluding, without, not, other, than]
+  comparison: [dibandingkan, dibanding, bandingkan, versus, vs, compared, compare, growth, pertumbuhan, naik,
+               turun, kenaikan, penurunan, change, increase, decrease, selisih, difference]
+  share: [persen, porsi, kontribusi, share, proportion, percentage]
+  average_over_time: [rata-rata, average, mean]
+
+# Words that mark a question as Indonesian or English, so the explanation answers in the same language.
+language_markers:
+  id: [penjualan, bersih, kotor, pesanan, cabang, bulan, tahun, minggu, kuartal, lalu, ini, retur, kategori,
+       wilayah, kota, produk, kanal, segmen, pelanggan, jumlah, rata-rata, tertinggi, terendah, terbanyak, hari,
+       kemarin, terakhir, unit, terjual, berapa, tampilkan, yang, dengan, untuk, di, laba, omzet, pendapatan]
+  en: [sales, revenue, gross, net, orders, units, sold, customers, branch, branches, month, year, week, quarter,
+       last, this, top, average, returns, rate, category, region, city, product, products, channel, segment, by,
+       what, which, how, show, the, of, in, profit, value, monthly, daily, weekly]

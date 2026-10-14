@@ -1,0 +1,23 @@
+[project]
+name = "sql-copilot"
+version = "0.1.0"
+description = "Text-to-SQL pipeline: semantic layer, BM25 retrieval, rule-based planner, LLM adapter, SQL guardrails, execution and evaluation"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "duckdb>=1.1",
+  "sqlglot>=26.0",
+  "pydantic>=2.9",
+  "pyyaml>=6.0",
+]
+
+[project.scripts]
+copilot-eval = "sql_copilot.evaluation.cli:main"
+copilot-ask = "sql_copilot.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "sql_copilot"
+module-root = ""

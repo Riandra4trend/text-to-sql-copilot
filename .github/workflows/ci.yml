@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.12.23"
+      - name: Install
+        run: npm run setup
+      - name: Lint and typecheck
+        run: npm run check
+      - name: Tests (offline; no model, no key)
+        run: npm run test
+        env:
+          LLM_PROVIDER: none
+      - name: Production build
+        run: npm run build
+      - name: Compose file is valid
+        run: npm run compose:check

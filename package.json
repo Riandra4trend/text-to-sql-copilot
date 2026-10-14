@@ -1,0 +1,30 @@
+{
+  "name": "text-to-sql-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Text-to-SQL Copilot prototype. This version is the single product version of every component",
+  "scripts": {
+    "setup": "uv sync && npm --prefix web install",
+    "version": "node -p \"require('./package.json').version\"",
+    "seed": "uv run copilot-seed --out data/warehouse.duckdb",
+    "test": "npm run test:py && npm run test:web",
+    "test:py": "uv run pytest",
+    "test:web": "npm --prefix web run test",
+    "lint": "npm run lint:py && npm run lint:web",
+    "lint:py": "uv run ruff check warehouse copilot api && uv run ruff format --check warehouse copilot api",
+    "lint:web": "npm --prefix web run lint",
+    "format": "uv run ruff format warehouse copilot api && npm --prefix web run format",
+    "typecheck": "uv run mypy && npm --prefix web run typecheck",
+    "check": "npm run lint && npm run typecheck",
+    "build": "npm --prefix web run build",
+    "ci": "npm run check && npm run test && npm run build",
+    "eval": "uv run copilot-eval --warehouse data/warehouse.duckdb --out data/eval-planner.json",
+    "eval:publish": "uv run copilot-eval --warehouse data/warehouse.duckdb --out docs/results/eval-planner.json",
+    "eval:llm": "uv run copilot-eval --warehouse data/warehouse.duckdb --llm --out data/eval-llm.json",
+    "ask": "uv run copilot-ask --warehouse data/warehouse.duckdb",
+    "api": "uv run uvicorn copilot_api.main:app --host 127.0.0.1 --port 8000 --no-access-log",
+    "web": "npm --prefix web run dev",
+    "screenshots": "npm --prefix web run screenshots",
+    "compose:check": "docker compose config --quiet"
+  }
+}

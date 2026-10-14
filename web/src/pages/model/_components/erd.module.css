@@ -1,0 +1,132 @@
+.scroll {
+	overflow-x: auto;
+	padding: var(--space-3);
+}
+
+.diagram {
+	display: block;
+	width: 100%;
+	height: auto;
+	font-family: var(--font-sans);
+}
+
+.box {
+	fill: var(--color-sheet);
+	stroke: var(--color-rule-strong);
+	stroke-width: 1;
+}
+
+.headFact {
+	fill: var(--color-accent-soft);
+	stroke: var(--color-rule-strong);
+}
+
+.headDimension {
+	fill: var(--color-sunken);
+	stroke: var(--color-rule-strong);
+}
+
+.name {
+	fill: var(--color-ink);
+	font-family: var(--font-mono);
+	font-size: 12.5px;
+	font-weight: 600;
+}
+
+.caption {
+	fill: var(--color-muted);
+	font-size: 10.5px;
+}
+
+.shield {
+	fill: var(--color-guardrail);
+	font-family: var(--font-mono);
+	font-size: 10px;
+	font-weight: 600;
+}
+
+.mark {
+	fill: var(--color-accent);
+	font-family: var(--font-mono);
+	font-size: 9.5px;
+	font-weight: 600;
+}
+
+.column {
+	fill: var(--color-ink);
+	font-family: var(--font-mono);
+	font-size: 11.5px;
+}
+
+.restricted {
+	fill: var(--color-guardrail);
+	font-family: var(--font-mono);
+	font-size: 11.5px;
+	font-weight: 500;
+}
+
+.lock {
+	fill: var(--color-guardrail-soft);
+	stroke: var(--color-guardrail);
+	stroke-width: 1.2;
+}
+
+.type {
+	fill: var(--color-muted);
+	font-family: var(--font-mono);
+	font-size: 10px;
+}
+
+.edge path {
+	fill: none;
+	stroke: var(--color-muted);
+	stroke-width: 1.3;
+}
+
+.entity:hover .box {
+	stroke: var(--color-accent);
+}
+
+.legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+	padding: var(--space-3) var(--space-4);
+	border-top: 1px solid var(--color-rule);
+	color: var(--color-muted);
+	font-size: var(--text-xs);
+}
+
+.legendItem {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.swatchFact,
+.swatchDimension {
+	width: 14px;
+	height: 10px;
+	border: 1px solid var(--color-rule-strong);
+	border-radius: 2px;
+}
+
+.swatchFact {
+	background: var(--color-accent-soft);
+}
+
+.swatchDimension {
+	background: var(--color-sunken);
+}
+
+.legendMark {
+	color: var(--color-accent);
+	font-family: var(--font-mono);
+	font-weight: 600;
+}
+
+.legendGuard {
+	color: var(--color-guardrail);
+	font-family: var(--font-mono);
+	font-weight: 600;
+}

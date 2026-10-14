@@ -1,0 +1,89 @@
+# Time: grains for trends and relative periods for filters, in Indonesian and English.
+# Periods resolve against the warehouse's as-of date (the first day without data), so "bulan lalu" on
+# 14 October 2026 means 1 to 30 September 2026. Each measure filters on its own date column.
+
+grains:
+  - name: day
+    label: {en: Day, id: Hari}
+    synonyms: [harian, per hari, tiap hari, setiap hari, hari, daily, by day, day]
+  - name: week
+    label: {en: Week, id: Minggu}
+    synonyms: [mingguan, per minggu, tiap minggu, setiap minggu, per pekan, week, weekly, by week]
+  - name: month
+    label: {en: Month, id: Bulan}
+    synonyms: [bulanan, per bulan, tiap bulan, setiap bulan, bulan, month, monthly, by month]
+  - name: quarter
+    label: {en: Quarter, id: Kuartal}
+    synonyms: [kuartalan, per kuartal, per triwulan, triwulanan, kuartal, quarter, quarterly, by quarter]
+  - name: year
+    label: {en: Year, id: Tahun}
+    synonyms: [tahunan, per tahun, tiap tahun, setiap tahun, year, yearly, annually, by year]
+
+trend_words: [tren, trend, perkembangan, trends]
+default_trend_grain: month
+
+periods:
+  - name: today
+    label: {en: today, id: hari ini}
+    synonyms: [hari ini, today]
+  - name: yesterday
+    label: {en: yesterday, id: kemarin}
+    synonyms: [kemarin, yesterday]
+  - name: this_week
+    label: {en: this week, id: minggu ini}
+    synonyms: [minggu ini, pekan ini, this week]
+  - name: last_week
+    label: {en: last week, id: minggu lalu}
+    synonyms: [minggu lalu, pekan lalu, minggu kemarin, last week, previous week]
+  - name: this_month
+    label: {en: this month, id: bulan ini}
+    synonyms: [bulan ini, this month, month to date, mtd]
+  - name: last_month
+    label: {en: last month, id: bulan lalu}
+    synonyms: [bulan lalu, bulan kemarin, bulan sebelumnya, last month, previous month]
+  - name: this_quarter
+    label: {en: this quarter, id: kuartal ini}
+    synonyms: [kuartal ini, triwulan ini, this quarter, quarter to date]
+  - name: last_quarter
+    label: {en: last quarter, id: kuartal lalu}
+    synonyms: [kuartal lalu, triwulan lalu, kuartal kemarin, last quarter, previous quarter]
+  - name: this_year
+    label: {en: this year, id: tahun ini}
+    synonyms: [tahun ini, sejak awal tahun, this year, year to date, ytd]
+  - name: last_year
+    label: {en: last year, id: tahun lalu}
+    synonyms: [tahun lalu, tahun kemarin, last year, previous year]
+  - name: last_7_days
+    label: {en: the last 7 days, id: 7 hari terakhir}
+    synonyms: [7 hari terakhir, tujuh hari terakhir, seminggu terakhir, last 7 days, past 7 days]
+  - name: last_30_days
+    label: {en: the last 30 days, id: 30 hari terakhir}
+    synonyms: [30 hari terakhir, tiga puluh hari terakhir, last 30 days, past 30 days]
+  - name: last_90_days
+    label: {en: the last 90 days, id: 90 hari terakhir}
+    synonyms: [90 hari terakhir, last 90 days, past 90 days]
+  - name: last_12_months
+    label: {en: the last 12 months, id: 12 bulan terakhir}
+    synonyms: [12 bulan terakhir, dua belas bulan terakhir, setahun terakhir, last 12 months, past 12 months]
+
+months:
+  1: [januari, january, jan]
+  2: [februari, february, feb, pebruari]
+  3: [maret, march, mar]
+  4: [april, apr]
+  5: [mei, may]
+  6: [juni, june, jun]
+  7: [juli, july, jul]
+  8: [agustus, august, agu, agt, aug]
+  9: [september, sept, sep]
+  10: [oktober, october, okt, oct]
+  11: [november, nov, nopember]
+  12: [desember, december, des, dec]
+
+month_names:
+  en: [January, February, March, April, May, June, July, August, September, October, November, December]
+  id: [Januari, Februari, Maret, April, Mei, Juni, Juli, Agustus, September, Oktober, November, Desember]
+
+quarter_words: [kuartal, triwulan, quarter, q]
+period_prefixes: [bulan, tahun, tanggal, pada, in, during, for, "on"]
+range_words: [sampai, hingga, to, until, through]

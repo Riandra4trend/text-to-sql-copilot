@@ -1,0 +1,35 @@
+.violations {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.violation {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: var(--space-2) var(--space-3);
+	border-left: 3px solid var(--color-guardrail);
+	border-radius: 0 var(--radius-1) var(--radius-1) 0;
+	background: var(--color-guardrail-soft);
+	font-size: var(--text-sm);
+}
+
+.rule {
+	color: var(--color-guardrail);
+	font-size: var(--text-xs);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.subject {
+	align-self: flex-start;
+	padding: 0 var(--space-1);
+	border-radius: var(--radius-1);
+	background: var(--color-sheet);
+	font-size: var(--text-xs);
+}

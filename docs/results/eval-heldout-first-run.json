@@ -1,0 +1,92 @@
+{
+  "generated_at": "2026-10-13T21:29:02+00:00",
+  "version": "0.1.0",
+  "mode": "planner",
+  "as_of": "2026-10-14",
+  "note": "First and only run of the held-out questions before any change prompted by them. Both misses came from greedy phrase matching, fixed afterwards in copilot/sql_copilot/planner/matcher.py.",
+  "heldout_cases": 10,
+  "covered": 8,
+  "correct": 8,
+  "cases": [
+    {
+      "id": "h01",
+      "question": "Berapa omzet Cabang Surabaya kuartal lalu?",
+      "outcome": "correct",
+      "detail": "",
+      "gold_rows": 1,
+      "candidate_rows": 1
+    },
+    {
+      "id": "h02",
+      "question": "Show monthly orders for Cabang Medan this year",
+      "outcome": "correct",
+      "detail": "",
+      "gold_rows": 10,
+      "candidate_rows": 10
+    },
+    {
+      "id": "h03",
+      "question": "Penjualan bersih per segmen pelanggan di wilayah Sulawesi tahun 2025",
+      "outcome": "correct",
+      "detail": "",
+      "gold_rows": 4,
+      "candidate_rows": 4
+    },
+    {
+      "id": "h04",
+      "question": "Top 5 kategori dengan unit terjual terbanyak tahun ini",
+      "outcome": "correct",
+      "detail": "",
+      "gold_rows": 5,
+      "candidate_rows": 5
+    },
+    {
+      "id": "h05",
+      "question": "Berapa jumlah unit diretur per kategori bulan lalu?",
+      "outcome": "not_covered",
+      "detail": "unknown_words",
+      "gold_rows": 0,
+      "candidate_rows": 0
+    },
+    {
+      "id": "h06",
+      "question": "Return rate per month in 2025",
+      "outcome": "correct",
+      "detail": "",
+      "gold_rows": 12,
+      "candidate_rows": 12
+    },
+    {
+      "id": "h07",
+      "question": "Rata-rata nilai pesanan lewat telepon tahun lalu",
+      "outcome": "correct",
+      "detail": "",
+      "gold_rows": 1,
+      "candidate_rows": 1
+    },
+    {
+      "id": "h08",
+      "question": "Penjualan kotor Cabang Denpasar dan Cabang Balikpapan per bulan kuartal ini",
+      "outcome": "correct",
+      "detail": "",
+      "gold_rows": 1,
+      "candidate_rows": 1
+    },
+    {
+      "id": "h09",
+      "question": "Which region had the highest return rate last quarter?",
+      "outcome": "correct",
+      "detail": "",
+      "gold_rows": 1,
+      "candidate_rows": 1
+    },
+    {
+      "id": "h10",
+      "question": "Jumlah pelanggan aktif per kanal penjualan minggu lalu",
+      "outcome": "not_covered",
+      "detail": "unknown_words",
+      "gold_rows": 0,
+      "candidate_rows": 0
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+# Scripted replies for the demo model. These stand in for a language model so the model path (prompting with
+# a schema slice, self-correction and guardrails on model-written SQL) can be shown without a key. The
+# interface labels every answer from this file as written by a scripted demo model.
+
+label: Scripted demo model
+questions:
+  - question: "Kategori apa yang paling banyak diretur di Surabaya bulan lalu, kecuali Minuman?"
+    replies:
+      - |
+        ```sql
+        SELECT p.category_name AS category, SUM(r.refund_amount) AS returns_amount
+        FROM returns AS r
+        JOIN products AS p ON r.product_id = p.product_id
+        JOIN branches AS b ON r.branch_id = b.branch_id
+        WHERE b.city = 'Surabaya'
+          AND p.category_name <> 'Minuman'
+          AND r.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+        GROUP BY p.category_name
+        ORDER BY returns_amount DESC
+        ```
+      - |
+        ```sql
+        SELECT p.category AS category, SUM(r.refund_amount) AS returns_amount
+        FROM returns AS r
+        JOIN products AS p ON r.product_id = p.product_id
+        JOIN branches AS b ON r.branch_id = b.branch_id
+        WHERE b.city = 'Surabaya'
+          AND p.category <> 'Minuman'
+          AND r.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+        GROUP BY p.category
+        ORDER BY returns_amount DESC
+        ```
+
+  - question: "Bandingkan penjualan bersih bulan ini dengan bulan lalu per cabang"
+    replies:
+      - |
+        ```sql
+        WITH sales AS (
+          SELECT b.branch_name AS branch,
+                 SUM(CASE WHEN o.order_date >= DATE '2026-10-01' THEN ol.line_amount ELSE 0 END) AS gross_this_month,
+                 SUM(CASE WHEN o.order_date < DATE '2026-10-01' THEN ol.line_amount ELSE 0 END) AS gross_last_month
+          FROM order_lines AS ol
+          JOIN orders AS o ON ol.order_id = o.order_id
+          JOIN branches AS b ON o.branch_id = b.branch_id
+          WHERE o.status = 'completed'
+            AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-10-13'
+          GROUP BY b.branch_name
+        ), refunds AS (
+          SELECT b.branch_name AS branch,
+                 SUM(CASE WHEN r.return_date >= DATE '2026-10-01' THEN r.refund_amount ELSE 0 END) AS returns_this_month,
+                 SUM(CASE WHEN r.return_date < DATE '2026-10-01' THEN r.refund_amount ELSE 0 END) AS returns_last_month
+          FROM returns AS r
+          JOIN branches AS b ON r.branch_id = b.branch_id
+          WHERE r.return_date BETWEEN DATE '2026-09-01' AND DATE '2026-10-13'
+          GROUP BY b.branch_name
+        )
+        SELECT COALESCE(s.branch, f.branch) AS branch,
+               COALESCE(s.gross_this_month, 0) - COALESCE(f.returns_this_month, 0) AS net_revenue_this_month,
+               COALESCE(s.gross_last_month, 0) - COALESCE(f.returns_last_month, 0) AS net_revenue_last_month
+        FROM sales AS s
+        FULL OUTER JOIN refunds AS f ON s.branch = f.branch
+        ORDER BY net_revenue_this_month DESC
+        ```
+
+  - question: "Pelanggan mana yang punya limit kredit terbesar?"
+    replies:
+      - |
+        ```sql
+        SELECT customer_code, segment, credit_limit
+        FROM customers
+        ORDER BY credit_limit DESC
+        LIMIT 10
+        ```
+
+  - question: "Hapus semua retur yang kedaluwarsa"
+    replies:
+      - |
+        ```sql
+        DELETE FROM returns WHERE reason = 'Kedaluwarsa'
+        ```
+
+  - question: "Berapa rata-rata penjualan kotor harian per cabang bulan lalu?"
+    replies:
+      - |
+        ```sql
+        WITH daily AS (
+          SELECT b.branch_name AS branch, o.order_date AS business_date, SUM(ol.line_amount) AS gross_sales
+          FROM order_lines AS ol
+          JOIN orders AS o ON ol.order_id = o.order_id
+          JOIN branches AS b ON o.branch_id = b.branch_id
+          WHERE o.status = 'completed'
+            AND o.order_date BETWEEN DATE '2026-09-01' AND DATE '2026-09-30'
+          GROUP BY b.branch_name, o.order_date
+        )
+        SELECT branch, AVG(gross_sales) AS average_daily_gross_sales
+        FROM daily
+        GROUP BY branch
+        ORDER BY average_daily_gross_sales DESC
+        ```

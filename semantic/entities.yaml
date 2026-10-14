@@ -1,0 +1,105 @@
+# Entities: the warehouse tables the copilot may read, and the only columns it may see.
+# A column that is not listed here does not exist for the copilot: the guardrails refuse it by name.
+# `references` declares a many-to-one join (foreign key to primary key); join paths are built from these.
+# `visible_to` limits a column to the listed roles; without it every role may read the column.
+
+entities:
+  - name: order_lines
+    kind: fact
+    alias: ol
+    label: {en: Order lines, id: Baris pesanan}
+    description: One row per product on a sales order. Amounts are in Rupiah and exclude PPN (VAT).
+    primary_key: order_line_id
+    synonyms: [baris pesanan, detail pesanan, item pesanan, order lines, order items, line items]
+    columns:
+      - {name: order_line_id, type: INTEGER, description: Order line key}
+      - {name: order_id, type: INTEGER, description: The sales order, references: orders.order_id}
+      - {name: product_id, type: INTEGER, description: The product sold, references: products.product_id}
+      - {name: quantity, type: INTEGER, description: "Units sold (packs, cartons or sacks)"}
+      - {name: unit_price, type: "DECIMAL(14,2)", description: Price per unit before the line discount}
+      - {name: discount_amount, type: "DECIMAL(14,2)", description: Line discount in Rupiah}
+      - {name: line_amount, type: "DECIMAL(16,2)", description: "Quantity times unit price minus the discount, excluding PPN"}
+      - {name: unit_cost, type: "DECIMAL(14,2)", description: Cost per unit at the time of sale, visible_to: [analyst]}
+
+  - name: orders
+    kind: fact
+    alias: o
+    label: {en: Orders, id: Pesanan}
+    description: One row per sales order. Only completed orders count towards sales measures.
+    primary_key: order_id
+    synonyms: [pesanan, order, faktur penjualan, sales orders]
+    columns:
+      - {name: order_id, type: INTEGER, description: Order key}
+      - {name: order_number, type: VARCHAR, description: Order number such as SO-BDG-2609-00012}
+      - {name: branch_id, type: INTEGER, description: Branch that took the order, references: branches.branch_id}
+      - {name: customer_id, type: INTEGER, description: Pseudonymous customer, references: customers.customer_id}
+      - {name: channel, type: VARCHAR, description: "Sales channel: Sales Lapangan, Aplikasi B2B or Telepon"}
+      - {name: status, type: VARCHAR, description: completed or cancelled}
+      - {name: ordered_at, type: TIMESTAMP, description: "When the order was placed, in UTC"}
+      - {name: order_date, type: DATE, description: "Business date of the order in the branch's local time (WIB, WITA or WIT)"}
+
+  - name: returns
+    kind: fact
+    alias: r
+    label: {en: Returns, id: Retur}
+    description: One row per returned order line. A return is dated by its own business date, not the sale's.
+    primary_key: return_id
+    synonyms: [retur, pengembalian, returns, return lines]
+    columns:
+      - {name: return_id, type: INTEGER, description: Return key}
+      - {name: return_number, type: VARCHAR, description: Return number such as RT-BDG-2609-0007}
+      - {name: order_id, type: INTEGER, description: The original order, references: orders.order_id}
+      - {name: order_line_id, type: INTEGER, description: The original order line, references: order_lines.order_line_id}
+      - {name: branch_id, type: INTEGER, description: Branch that booked the return, references: branches.branch_id}
+      - {name: product_id, type: INTEGER, description: The returned product, references: products.product_id}
+      - {name: return_date, type: DATE, description: Business date of the return in the branch's local time}
+      - {name: quantity, type: INTEGER, description: Units returned}
+      - {name: refund_amount, type: "DECIMAL(16,2)", description: "Refund in Rupiah, excluding PPN"}
+      - {name: reason, type: VARCHAR, description: "Return reason: Rusak saat pengiriman, Kedaluwarsa, Salah kirim or Kelebihan stok"}
+
+  - name: branches
+    kind: dimension
+    alias: b
+    label: {en: Branches, id: Cabang}
+    description: Distribution branches in Indonesian cities, each on its local time zone.
+    primary_key: branch_id
+    synonyms: [cabang, branches, kantor cabang]
+    columns:
+      - {name: branch_id, type: INTEGER, description: Branch key}
+      - {name: branch_code, type: VARCHAR, description: Three-letter branch code}
+      - {name: branch_name, type: VARCHAR, description: Branch name such as Cabang Bandung}
+      - {name: city, type: VARCHAR, description: City}
+      - {name: province, type: VARCHAR, description: Province}
+      - {name: region, type: VARCHAR, description: Island region such as Jawa or Sulawesi}
+      - {name: timezone, type: VARCHAR, description: "WIB, WITA or WIT"}
+      - {name: opened_on, type: DATE, description: Opening date}
+
+  - name: products
+    kind: dimension
+    alias: p
+    label: {en: Products, id: Produk}
+    description: Generic goods sold by the distributor, by category and pack size.
+    primary_key: product_id
+    synonyms: [produk, barang, products]
+    columns:
+      - {name: product_id, type: INTEGER, description: Product key}
+      - {name: sku, type: VARCHAR, description: Stock keeping unit code}
+      - {name: product_name, type: VARCHAR, description: Product name}
+      - {name: category, type: VARCHAR, description: Product category}
+      - {name: pack_size, type: VARCHAR, description: Pack the unit price refers to}
+      - {name: list_price, type: "DECIMAL(14,2)", description: List price per unit before the 4 percent price rise of April 2026}
+
+  - name: customers
+    kind: dimension
+    alias: c
+    label: {en: Customers, id: Pelanggan}
+    description: Pseudonymous trade customers (shops, minimarkets, hotels and restaurants, wholesalers). No names or contacts.
+    primary_key: customer_id
+    synonyms: [pelanggan, customers, toko pelanggan]
+    columns:
+      - {name: customer_id, type: INTEGER, description: Customer key}
+      - {name: customer_code, type: VARCHAR, description: Pseudonymous code such as PLG-BDG-0042}
+      - {name: segment, type: VARCHAR, description: "Segment: Toko Kelontong, Minimarket, Horeka or Grosir"}
+      - {name: home_branch_id, type: INTEGER, description: Branch that serves the customer, references: branches.branch_id}
+      - {name: city, type: VARCHAR, description: Customer city}
+      - {name: joined_on, type: DATE, description: Date the customer was onboarded}
