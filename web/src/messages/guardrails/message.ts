@@ -30,7 +30,8 @@ const EN = {
 	CHECKS: "What is checked",
 	CHECK_1: "One statement, and a SELECT or a set operation at the root",
 	CHECK_2: "No write, file, extension or setting operation anywhere in the tree, CTEs included",
-	CHECK_3: "Tables and columns from the semantic layer only, per role, and every column read by name",
+	CHECK_3:
+		"Tables and columns from the semantic layer only, per role, every column read by name, and no CTE or alias named after a table",
 	CHECK_4: "Functions from an allow-list; table functions such as read_csv refused",
 	CHECK_5: "Joins must link both sides unless one side is provably small",
 	CHECK_6:
@@ -70,7 +71,8 @@ const ID: Record<keyof typeof EN, string> = {
 	CHECKS: "Yang diperiksa",
 	CHECK_1: "Satu perintah, dan SELECT atau operasi himpunan di akar",
 	CHECK_2: "Tidak ada operasi tulis, berkas, ekstensi atau pengaturan di mana pun dalam pohon, termasuk CTE",
-	CHECK_3: "Hanya tabel dan kolom dari lapisan semantik, per peran, dan setiap kolom dibaca dengan namanya",
+	CHECK_3:
+		"Hanya tabel dan kolom dari lapisan semantik, per peran, setiap kolom dibaca dengan namanya, dan tidak ada CTE atau alias yang memakai nama tabel",
 	CHECK_4: "Fungsi dari daftar izin; fungsi tabel seperti read_csv ditolak",
 	CHECK_5: "Join harus menghubungkan kedua sisi kecuali satu sisi terbukti kecil",
 	CHECK_6:

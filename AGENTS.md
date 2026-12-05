@@ -19,7 +19,7 @@ Business users ask questions in Indonesian or English ("Berapa penjualan bersih 
 | --- | --- |
 | Any `.ts` or `.tsx`, including a one-line change | `docs/conventions/typescript.md`, the standard's full ruleset adapted to this workspace |
 | A change to `semantic/*.yaml` | `docs/architecture.md` (semantic layer); then run `npm run test:py` and `npm run eval`. A definition change that moves results needs `npm run eval:publish` and an updated `docs/status.md` |
-| A change to the guardrails or the row policies | `copilot/sql_copilot/guardrails/` module docstrings and `copilot/tests/test_guardrails.py`, `test_limit_and_rls.py`; every refusal must stay final, every table reference must stay rewritten, and every new way of reading a column needs a test and a case in `eval/guardrails.yaml` |
+| A change to the guardrails or the row policies | `copilot/sql_copilot/guardrails/` module docstrings and `copilot/tests/test_guardrails.py`, `test_limit_and_rls.py`, `test_table_names.py`; every refusal must stay final, every table reference must stay rewritten, and every new way of reading a column needs a test and a case in `eval/guardrails.yaml` |
 | A change to the planner or the compiler | `copilot/tests/test_planner.py`, `test_compiler.py` and the evaluation; never tune vocabulary against the held-out cases (`h01` to `h10`) |
 | An endpoint or an error code | `api/copilot_api/errors.py`, `api/copilot_api/messages.py` and `copilot/sql_copilot/messages.py` |
 | Colours, type, spacing or a new component | `docs/design-system.md` and `web/src/styles/tokens.css` |

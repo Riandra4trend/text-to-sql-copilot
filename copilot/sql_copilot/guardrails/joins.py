@@ -7,7 +7,8 @@ drill-across of two grand totals is the case this exists for. A NATURAL join lin
 share, which qualification makes explicit, so it counts as linked. A LATERAL subquery runs once per row on its
 left, so it is linked when one of its own conditions compares an outer column with one of its columns, the
 same test an ON clause gets. Joins with real conditions are left to the cost guard, which reads the plan's row
-estimates.
+estimates. A join operand that names a CTE is judged by the CTE that DuckDB would read there (``names.py``), never
+by another CTE of the same name elsewhere in the statement.
 """
 
 from __future__ import annotations
@@ -17,25 +18,26 @@ from sqlglot import exp
 from .. import messages
 from .limit import literal_limit
 from .model import Violation
+from .names import cte_bodies
 
 CROSS = "CROSS"
 
 
-def _relation_query(relation: exp.Expression, ctes: dict[str, exp.Expression]) -> exp.Expression | None:
+def _relation_query(relation: exp.Expression, ctes: dict[int, exp.Expression]) -> exp.Expression | None:
     if isinstance(relation, exp.Lateral):
         inner = relation.this
         return _relation_query(inner, ctes) if isinstance(inner, exp.Expression) else None
     if isinstance(relation, exp.Subquery):
         inner = relation.this
         return inner if isinstance(inner, exp.Expression) else None
-    if isinstance(relation, exp.Table) and not relation.db and relation.name in ctes:
-        return ctes[relation.name]
+    if isinstance(relation, exp.Table):
+        return ctes.get(id(relation))
     if isinstance(relation, exp.Values):
         return relation
     return None
 
 
-def is_bounded(relation: exp.Expression, ctes: dict[str, exp.Expression], bound: int) -> bool:
+def is_bounded(relation: exp.Expression, ctes: dict[int, exp.Expression], bound: int) -> bool:
     query = _relation_query(relation, ctes)
     if query is None:
         return False
@@ -84,7 +86,7 @@ def _lateral_links(relation: exp.Expression, left_aliases: set[str]) -> bool:
 
 
 def unbounded_joins(tree: exp.Expression, bound: int) -> list[Violation]:
-    ctes = {cte.alias: cte.this for cte in tree.find_all(exp.CTE)}
+    ctes = cte_bodies(tree)
     violations: list[Violation] = []
     for select in tree.find_all(exp.Select):
         source = select.args.get("from_") or select.args.get("from")

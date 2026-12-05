@@ -24,8 +24,8 @@ from .. import messages
 from ..errors import UnknownReferenceError
 from ..semantic.catalog import Catalog
 from ..semantic.layer import DIALECT
-from .allowlist import base_tables
 from .model import Violation
+from .names import base_tables
 
 STAR = "*"
 
@@ -44,14 +44,26 @@ def _schema(tables: dict[str, dict[str, str]]) -> dict[str, object]:
     return {name: dict(columns) for name, columns in tables.items()}
 
 
-def _hidden_columns(tree: exp.Expression, visible: dict[str, dict[str, str]]) -> list[str]:
-    hidden: set[str] = set()
+def _table_sources(tree: exp.Expression) -> list[tuple[str, exp.Table, list[exp.Column]]]:
+    """Each alias that stands for a base table, with the columns read through it in that scope."""
+    found = {id(table) for table in base_tables(tree)}
+    sources: list[tuple[str, exp.Table, list[exp.Column]]] = []
     for scope in traverse_scope(tree):
-        for column in scope.columns:
-            source = scope.sources.get(column.table)
-            if isinstance(source, exp.Table) and column.name not in visible.get(source.name, {}):
-                hidden.add(f"{source.name}.{column.name}")
-    return sorted(hidden)
+        for alias, source in scope.sources.items():
+            if isinstance(source, exp.Table) and id(source) in found:
+                sources.append((alias, source, [column for column in scope.columns if column.table == alias]))
+    return sources
+
+
+def _hidden_columns(tree: exp.Expression, visible: dict[str, dict[str, str]]) -> list[str]:
+    return sorted(
+        {
+            f"{source.name}.{column.name}"
+            for _, source, columns in _table_sources(tree)
+            for column in columns
+            if column.name not in visible.get(source.name, {})
+        }
+    )
 
 
 def qualify_for_role(
@@ -76,10 +88,8 @@ def qualify_for_role(
 def _table_names(tree: exp.Expression) -> dict[str, str]:
     """The table behind each alias, so a refusal names ``customers`` rather than ``c``."""
     names: dict[str, str] = {}
-    for scope in traverse_scope(tree):
-        for alias, source in scope.sources.items():
-            if isinstance(source, exp.Table):
-                names.setdefault(alias, source.name)
+    for alias, source, _ in _table_sources(tree):
+        names.setdefault(alias, source.name)
     return names
 
 

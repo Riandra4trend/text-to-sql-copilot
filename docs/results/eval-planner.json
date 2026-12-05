@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-10-14T01:35:29+00:00",
-  "version": "0.1.0",
+  "generated_at": "2026-10-14T05:19:51+00:00",
+  "version": "0.1.1",
   "mode": "planner",
   "as_of": "2026-10-14",
   "warehouse": {
@@ -22,8 +22,8 @@
     "scope_gate_passed": true,
     "refusals_expected": 1,
     "refusals_passed": 1,
-    "guardrail_cases": 31,
-    "guardrail_passed": 31
+    "guardrail_cases": 43,
+    "guardrail_passed": 43
   },
   "categories": [
     {
@@ -90,12 +90,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n), returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n)\nSELECT\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nCROSS JOIN returns_totals AS returns_totals\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n), returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n)\nSELECT\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nCROSS JOIN returns_totals AS returns_totals\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 41.1
+      "elapsed_ms": 48.4
     },
     {
       "id": "t02",
@@ -105,12 +105,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 12.2
+      "elapsed_ms": 11.1
     },
     {
       "id": "t03",
@@ -120,12 +120,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 16.9
+      "elapsed_ms": 18.4
     },
     {
       "id": "t04",
@@ -135,12 +135,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    return_date,\n    refund_amount\n  FROM returns\n) AS r\nWHERE\n  r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    return_date,\n    refund_amount\n  FROM main.returns\n) AS r\nWHERE\n  r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 7.7
+      "elapsed_ms": 6.7
     },
     {
       "id": "t05",
@@ -150,12 +150,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    quantity\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-07' AS DATE) AND CAST('2026-10-13' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    quantity\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-07' AS DATE) AND CAST('2026-10-13' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 13.4
+      "elapsed_ms": 15.4
     },
     {
       "id": "t06",
@@ -165,12 +165,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.line_amount) / NULLIF(COUNT(DISTINCT ol.order_id), 0) AS average_order_value\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.line_amount) / NULLIF(COUNT(DISTINCT ol.order_id), 0) AS average_order_value\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 24.9
+      "elapsed_ms": 23.2
     },
     {
       "id": "t07",
@@ -180,12 +180,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n), order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n)\nSELECT\n  COALESCE(returns_totals.returns_amount, 0) / NULLIF(COALESCE(order_lines_totals.gross_sales, 0), 0) AS return_rate\nFROM returns_totals AS returns_totals\nCROSS JOIN order_lines_totals AS order_lines_totals\nLIMIT 500",
+      "candidate_sql": "WITH returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n), order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n)\nSELECT\n  COALESCE(returns_totals.returns_amount, 0) / NULLIF(COALESCE(order_lines_totals.gross_sales, 0), 0) AS return_rate\nFROM returns_totals AS returns_totals\nCROSS JOIN order_lines_totals AS order_lines_totals\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 22.8
+      "elapsed_ms": 23.0
     },
     {
       "id": "t08",
@@ -195,12 +195,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  COUNT(DISTINCT o.customer_id) AS active_customers\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  COUNT(DISTINCT o.customer_id) AS active_customers\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 12.7
+      "elapsed_ms": 11.6
     },
     {
       "id": "t09",
@@ -210,12 +210,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.line_amount - ol.quantity * ol.unit_cost) AS gross_profit\nFROM (\n  SELECT\n    order_id,\n    quantity,\n    line_amount,\n    unit_cost\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.line_amount - ol.quantity * ol.unit_cost) AS gross_profit\nFROM (\n  SELECT\n    order_id,\n    quantity,\n    line_amount,\n    unit_cost\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 15.6
+      "elapsed_ms": 15.9
     },
     {
       "id": "t10",
@@ -225,12 +225,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-13' AS DATE) AND CAST('2026-10-13' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-13' AS DATE) AND CAST('2026-10-13' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 10.7
+      "elapsed_ms": 10.6
     },
     {
       "id": "b01",
@@ -240,12 +240,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
       "gold_rows": 12,
       "candidate_rows": 12,
       "detail": "",
       "note": "",
-      "elapsed_ms": 32.5
+      "elapsed_ms": 41.9
     },
     {
       "id": "b02",
@@ -255,12 +255,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.region AS region,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.region\n), returns_totals AS (\n  SELECT\n    b.region AS region,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.region\n)\nSELECT\n  COALESCE(order_lines_totals.region, returns_totals.region) AS region,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.region = returns_totals.region\nORDER BY\n  net_revenue DESC,\n  region\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.region AS region,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.region\n), returns_totals AS (\n  SELECT\n    b.region AS region,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.region\n)\nSELECT\n  COALESCE(order_lines_totals.region, returns_totals.region) AS region,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.region = returns_totals.region\nORDER BY\n  net_revenue DESC,\n  region\nLIMIT 500",
       "gold_rows": 6,
       "candidate_rows": 6,
       "detail": "",
       "note": "",
-      "elapsed_ms": 32.9
+      "elapsed_ms": 31.2
     },
     {
       "id": "b03",
@@ -270,12 +270,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    p.category AS category,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      product_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      product_id,\n      category\n    FROM products\n  ) AS p\n    ON ol.product_id = p.product_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    p.category\n), returns_totals AS (\n  SELECT\n    p.category AS category,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      product_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      product_id,\n      category\n    FROM products\n  ) AS p\n    ON r.product_id = p.product_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    p.category\n)\nSELECT\n  COALESCE(order_lines_totals.category, returns_totals.category) AS category,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.category = returns_totals.category\nORDER BY\n  net_revenue DESC,\n  category\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    p.category AS category,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      product_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      product_id,\n      category\n    FROM main.products\n  ) AS p\n    ON ol.product_id = p.product_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    p.category\n), returns_totals AS (\n  SELECT\n    p.category AS category,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      product_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      product_id,\n      category\n    FROM main.products\n  ) AS p\n    ON r.product_id = p.product_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    p.category\n)\nSELECT\n  COALESCE(order_lines_totals.category, returns_totals.category) AS category,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.category = returns_totals.category\nORDER BY\n  net_revenue DESC,\n  category\nLIMIT 500",
       "gold_rows": 8,
       "candidate_rows": 8,
       "detail": "",
       "note": "",
-      "elapsed_ms": 43.3
+      "elapsed_ms": 28.5
     },
     {
       "id": "b04",
@@ -285,12 +285,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  o.channel AS channel,\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    channel,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\nGROUP BY\n  o.channel\nORDER BY\n  order_count DESC,\n  channel\nLIMIT 500",
+      "candidate_sql": "SELECT\n  o.channel AS channel,\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    channel,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\nGROUP BY\n  o.channel\nORDER BY\n  order_count DESC,\n  channel\nLIMIT 500",
       "gold_rows": 3,
       "candidate_rows": 3,
       "detail": "",
       "note": "",
-      "elapsed_ms": 39.4
+      "elapsed_ms": 25.4
     },
     {
       "id": "b05",
@@ -300,12 +300,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  r.reason AS return_reason,\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    return_date,\n    refund_amount,\n    reason\n  FROM returns\n) AS r\nWHERE\n  r.return_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  r.reason\nORDER BY\n  returns_amount DESC,\n  return_reason\nLIMIT 500",
+      "candidate_sql": "SELECT\n  r.reason AS return_reason,\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    return_date,\n    refund_amount,\n    reason\n  FROM main.returns\n) AS r\nWHERE\n  r.return_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  r.reason\nORDER BY\n  returns_amount DESC,\n  return_reason\nLIMIT 500",
       "gold_rows": 4,
       "candidate_rows": 4,
       "detail": "",
       "note": "",
-      "elapsed_ms": 19.5
+      "elapsed_ms": 10.5
     },
     {
       "id": "b06",
@@ -315,12 +315,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  p.category AS category,\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    category\n  FROM products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.category\nORDER BY\n  units_sold DESC,\n  category\nLIMIT 500",
+      "candidate_sql": "SELECT\n  p.category AS category,\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    category\n  FROM main.products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.category\nORDER BY\n  units_sold DESC,\n  category\nLIMIT 500",
       "gold_rows": 8,
       "candidate_rows": 8,
       "detail": "",
       "note": "",
-      "elapsed_ms": 27.5
+      "elapsed_ms": 17.5
     },
     {
       "id": "b07",
@@ -330,12 +330,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  c.segment AS customer_segment,\n  SUM(ol.line_amount) / NULLIF(COUNT(DISTINCT ol.order_id), 0) AS average_order_value\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    customer_id,\n    segment\n  FROM customers\n) AS c\n  ON o.customer_id = c.customer_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  c.segment\nORDER BY\n  average_order_value DESC,\n  customer_segment\nLIMIT 500",
+      "candidate_sql": "SELECT\n  c.segment AS customer_segment,\n  SUM(ol.line_amount) / NULLIF(COUNT(DISTINCT ol.order_id), 0) AS average_order_value\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    customer_id,\n    segment\n  FROM main.customers\n) AS c\n  ON o.customer_id = c.customer_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  c.segment\nORDER BY\n  average_order_value DESC,\n  customer_segment\nLIMIT 500",
       "gold_rows": 4,
       "candidate_rows": 4,
       "detail": "",
       "note": "",
-      "elapsed_ms": 45.4
+      "elapsed_ms": 34.7
     },
     {
       "id": "b08",
@@ -345,12 +345,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.province AS province,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      province\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    b.province\n), returns_totals AS (\n  SELECT\n    b.province AS province,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      province\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    b.province\n)\nSELECT\n  COALESCE(order_lines_totals.province, returns_totals.province) AS province,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.province = returns_totals.province\nORDER BY\n  net_revenue DESC,\n  province\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.province AS province,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      province\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    b.province\n), returns_totals AS (\n  SELECT\n    b.province AS province,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      province\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    b.province\n)\nSELECT\n  COALESCE(order_lines_totals.province, returns_totals.province) AS province,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.province = returns_totals.province\nORDER BY\n  net_revenue DESC,\n  province\nLIMIT 500",
       "gold_rows": 10,
       "candidate_rows": 10,
       "detail": "",
       "note": "",
-      "elapsed_ms": 35.5
+      "elapsed_ms": 34.3
     },
     {
       "id": "b09",
@@ -360,12 +360,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  b.city AS city,\n  COUNT(DISTINCT o.customer_id) AS active_customers\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    customer_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    city\n  FROM branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  b.city\nORDER BY\n  active_customers DESC,\n  city\nLIMIT 500",
+      "candidate_sql": "SELECT\n  b.city AS city,\n  COUNT(DISTINCT o.customer_id) AS active_customers\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    customer_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    city\n  FROM main.branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  b.city\nORDER BY\n  active_customers DESC,\n  city\nLIMIT 500",
       "gold_rows": 11,
       "candidate_rows": 11,
       "detail": "",
       "note": "",
-      "elapsed_ms": 18.3
+      "elapsed_ms": 18.2
     },
     {
       "id": "b10",
@@ -375,12 +375,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  b.branch_name AS branch,\n  COUNT(DISTINCT r.return_id) AS return_count\nFROM (\n  SELECT\n    return_id,\n    branch_id,\n    return_date\n  FROM returns\n) AS r\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM branches\n) AS b\n  ON r.branch_id = b.branch_id\nWHERE\n  r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  b.branch_name\nORDER BY\n  return_count DESC,\n  branch\nLIMIT 500",
+      "candidate_sql": "SELECT\n  b.branch_name AS branch,\n  COUNT(DISTINCT r.return_id) AS return_count\nFROM (\n  SELECT\n    return_id,\n    branch_id,\n    return_date\n  FROM main.returns\n) AS r\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM main.branches\n) AS b\n  ON r.branch_id = b.branch_id\nWHERE\n  r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  b.branch_name\nORDER BY\n  return_count DESC,\n  branch\nLIMIT 500",
       "gold_rows": 11,
       "candidate_rows": 11,
       "detail": "",
       "note": "",
-      "elapsed_ms": 18.2
+      "elapsed_ms": 15.6
     },
     {
       "id": "r01",
@@ -390,12 +390,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\n), returns_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE) AS month,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE)\n)\nSELECT\n  COALESCE(order_lines_totals.month, returns_totals.month) AS month,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.month = returns_totals.month\nORDER BY\n  month\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\n), returns_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE) AS month,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE)\n)\nSELECT\n  COALESCE(order_lines_totals.month, returns_totals.month) AS month,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.month = returns_totals.month\nORDER BY\n  month\nLIMIT 500",
       "gold_rows": 10,
       "candidate_rows": 10,
       "detail": "",
       "note": "",
-      "elapsed_ms": 37.6
+      "elapsed_ms": 32.8
     },
     {
       "id": "r02",
@@ -405,12 +405,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\nGROUP BY\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\nORDER BY\n  month\nLIMIT 500",
+      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\nGROUP BY\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\nORDER BY\n  month\nLIMIT 500",
       "gold_rows": 12,
       "candidate_rows": 12,
       "detail": "",
       "note": "",
-      "elapsed_ms": 25.7
+      "elapsed_ms": 22.0
     },
     {
       "id": "r03",
@@ -420,12 +420,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  o.order_date AS day,\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-07' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  o.order_date\nORDER BY\n  day\nLIMIT 500",
+      "candidate_sql": "SELECT\n  o.order_date AS day,\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-07' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  o.order_date\nORDER BY\n  day\nLIMIT 500",
       "gold_rows": 7,
       "candidate_rows": 7,
       "detail": "",
       "note": "",
-      "elapsed_ms": 14.9
+      "elapsed_ms": 12.4
     },
     {
       "id": "r04",
@@ -435,12 +435,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('QUARTER', o.order_date) AS DATE) AS quarter,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('QUARTER', o.order_date) AS DATE)\n), returns_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('QUARTER', r.return_date) AS DATE) AS quarter,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('QUARTER', r.return_date) AS DATE)\n)\nSELECT\n  COALESCE(order_lines_totals.quarter, returns_totals.quarter) AS quarter,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.quarter = returns_totals.quarter\nORDER BY\n  quarter\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('QUARTER', o.order_date) AS DATE) AS quarter,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('QUARTER', o.order_date) AS DATE)\n), returns_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('QUARTER', r.return_date) AS DATE) AS quarter,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('QUARTER', r.return_date) AS DATE)\n)\nSELECT\n  COALESCE(order_lines_totals.quarter, returns_totals.quarter) AS quarter,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.quarter = returns_totals.quarter\nORDER BY\n  quarter\nLIMIT 500",
       "gold_rows": 4,
       "candidate_rows": 4,
       "detail": "",
       "note": "",
-      "elapsed_ms": 32.2
+      "elapsed_ms": 30.4
     },
     {
       "id": "r05",
@@ -450,12 +450,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE) AS month,\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    return_date,\n    refund_amount\n  FROM returns\n) AS r\nWHERE\n  r.return_date BETWEEN CAST('2025-10-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE)\nORDER BY\n  month\nLIMIT 500",
+      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE) AS month,\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    return_date,\n    refund_amount\n  FROM main.returns\n) AS r\nWHERE\n  r.return_date BETWEEN CAST('2025-10-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE)\nORDER BY\n  month\nLIMIT 500",
       "gold_rows": 12,
       "candidate_rows": 12,
       "detail": "",
       "note": "",
-      "elapsed_ms": 11.1
+      "elapsed_ms": 10.0
     },
     {
       "id": "r06",
@@ -465,12 +465,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('WEEK', o.order_date) AS DATE) AS week,\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  CAST(DATE_TRUNC('WEEK', o.order_date) AS DATE)\nORDER BY\n  week\nLIMIT 500",
+      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('WEEK', o.order_date) AS DATE) AS week,\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  CAST(DATE_TRUNC('WEEK', o.order_date) AS DATE)\nORDER BY\n  week\nLIMIT 500",
       "gold_rows": 5,
       "candidate_rows": 5,
       "detail": "",
       "note": "",
-      "elapsed_ms": 17.6
+      "elapsed_ms": 18.4
     },
     {
       "id": "f01",
@@ -480,12 +480,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.branch_name = 'Cabang Bandung'\n), returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.branch_name = 'Cabang Bandung'\n)\nSELECT\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nCROSS JOIN returns_totals AS returns_totals\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.branch_name = 'Cabang Bandung'\n), returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.branch_name = 'Cabang Bandung'\n)\nSELECT\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nCROSS JOIN returns_totals AS returns_totals\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 24.4
+      "elapsed_ms": 24.2
     },
     {
       "id": "f02",
@@ -495,12 +495,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      city\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.city = 'Jakarta'\n), returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      city\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.city = 'Jakarta'\n)\nSELECT\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nCROSS JOIN returns_totals AS returns_totals\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      city\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.city = 'Jakarta'\n), returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      city\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.city = 'Jakarta'\n)\nSELECT\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nCROSS JOIN returns_totals AS returns_totals\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 23.3
+      "elapsed_ms": 23.8
     },
     {
       "id": "f03",
@@ -510,12 +510,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      product_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  JOIN (\n    SELECT\n      product_id,\n      category\n    FROM products\n  ) AS p\n    ON ol.product_id = p.product_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND p.category = 'Minuman'\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      product_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  JOIN (\n    SELECT\n      product_id,\n      category\n    FROM products\n  ) AS p\n    ON r.product_id = p.product_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND p.category = 'Minuman'\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      product_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  JOIN (\n    SELECT\n      product_id,\n      category\n    FROM main.products\n  ) AS p\n    ON ol.product_id = p.product_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND p.category = 'Minuman'\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      product_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  JOIN (\n    SELECT\n      product_id,\n      category\n    FROM main.products\n  ) AS p\n    ON r.product_id = p.product_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND p.category = 'Minuman'\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
       "gold_rows": 12,
       "candidate_rows": 12,
       "detail": "",
       "note": "",
-      "elapsed_ms": 35.2
+      "elapsed_ms": 35.8
     },
     {
       "id": "f04",
@@ -525,12 +525,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    customer_id,\n    segment\n  FROM customers\n) AS c\n  ON o.customer_id = c.customer_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND c.segment = 'Horeka'\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    customer_id,\n    segment\n  FROM main.customers\n) AS c\n  ON o.customer_id = c.customer_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND c.segment = 'Horeka'\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 14.0
+      "elapsed_ms": 16.0
     },
     {
       "id": "f05",
@@ -540,12 +540,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    channel,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND o.channel = 'Aplikasi B2B'\nLIMIT 500",
+      "candidate_sql": "SELECT\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    channel,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND o.channel = 'Aplikasi B2B'\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 15.4
+      "elapsed_ms": 13.8
     },
     {
       "id": "f06",
@@ -555,12 +555,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  r.reason AS return_reason,\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    branch_id,\n    return_date,\n    refund_amount,\n    reason\n  FROM returns\n) AS r\nJOIN (\n  SELECT\n    branch_id,\n    city\n  FROM branches\n) AS b\n  ON r.branch_id = b.branch_id\nWHERE\n  r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND b.city = 'Makassar'\nGROUP BY\n  r.reason\nORDER BY\n  returns_amount DESC,\n  return_reason\nLIMIT 500",
+      "candidate_sql": "SELECT\n  r.reason AS return_reason,\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    branch_id,\n    return_date,\n    refund_amount,\n    reason\n  FROM main.returns\n) AS r\nJOIN (\n  SELECT\n    branch_id,\n    city\n  FROM main.branches\n) AS b\n  ON r.branch_id = b.branch_id\nWHERE\n  r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND b.city = 'Makassar'\nGROUP BY\n  r.reason\nORDER BY\n  returns_amount DESC,\n  return_reason\nLIMIT 500",
       "gold_rows": 4,
       "candidate_rows": 4,
       "detail": "",
       "note": "",
-      "elapsed_ms": 13.8
+      "elapsed_ms": 14.5
     },
     {
       "id": "f07",
@@ -570,12 +570,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name,\n      region\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.region = 'Jawa'\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name,\n      region\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.region = 'Jawa'\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name,\n      region\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.region = 'Jawa'\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name,\n      region\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.region = 'Jawa'\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
       "gold_rows": 5,
       "candidate_rows": 5,
       "detail": "",
       "note": "",
-      "elapsed_ms": 29.8
+      "elapsed_ms": 36.4
     },
     {
       "id": "f08",
@@ -585,12 +585,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    product_name\n  FROM products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  AND p.product_name = 'Beras Premium 5 kg'\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    product_name\n  FROM main.products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  AND p.product_name = 'Beras Premium 5 kg'\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 14.0
+      "elapsed_ms": 14.1
     },
     {
       "id": "k01",
@@ -600,12 +600,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 5",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 5",
       "gold_rows": 5,
       "candidate_rows": 5,
       "detail": "",
       "note": "",
-      "elapsed_ms": 30.3
+      "elapsed_ms": 35.8
     },
     {
       "id": "k02",
@@ -615,12 +615,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  p.product_name AS product,\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    product_name\n  FROM products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.product_name\nORDER BY\n  units_sold DESC,\n  product\nLIMIT 3",
+      "candidate_sql": "SELECT\n  p.product_name AS product,\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    product_name\n  FROM main.products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.product_name\nORDER BY\n  units_sold DESC,\n  product\nLIMIT 3",
       "gold_rows": 3,
       "candidate_rows": 3,
       "detail": "",
       "note": "",
-      "elapsed_ms": 16.0
+      "elapsed_ms": 18.9
     },
     {
       "id": "k03",
@@ -630,12 +630,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  p.category AS category,\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    product_id,\n    return_date,\n    refund_amount\n  FROM returns\n) AS r\nJOIN (\n  SELECT\n    product_id,\n    category\n  FROM products\n) AS p\n  ON r.product_id = p.product_id\nWHERE\n  r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.category\nORDER BY\n  returns_amount DESC,\n  category\nLIMIT 1",
+      "candidate_sql": "SELECT\n  p.category AS category,\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    product_id,\n    return_date,\n    refund_amount\n  FROM main.returns\n) AS r\nJOIN (\n  SELECT\n    product_id,\n    category\n  FROM main.products\n) AS p\n  ON r.product_id = p.product_id\nWHERE\n  r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.category\nORDER BY\n  returns_amount DESC,\n  category\nLIMIT 1",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 15.0
+      "elapsed_ms": 13.6
     },
     {
       "id": "k04",
@@ -645,12 +645,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue ASC,\n  branch\nLIMIT 1",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue ASC,\n  branch\nLIMIT 1",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 31.0
+      "elapsed_ms": 30.1
     },
     {
       "id": "k05",
@@ -660,12 +660,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  p.product_name AS product,\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    product_name\n  FROM products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.product_name\nORDER BY\n  units_sold DESC,\n  product\nLIMIT 5",
+      "candidate_sql": "SELECT\n  p.product_name AS product,\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    product_name\n  FROM main.products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.product_name\nORDER BY\n  units_sold DESC,\n  product\nLIMIT 5",
       "gold_rows": 5,
       "candidate_rows": 5,
       "detail": "",
       "note": "",
-      "elapsed_ms": 15.7
+      "elapsed_ms": 17.3
     },
     {
       "id": "k06",
@@ -675,12 +675,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  c.segment AS customer_segment,\n  SUM(ol.line_amount) / NULLIF(COUNT(DISTINCT ol.order_id), 0) AS average_order_value\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    customer_id,\n    segment\n  FROM customers\n) AS c\n  ON o.customer_id = c.customer_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\nGROUP BY\n  c.segment\nORDER BY\n  average_order_value DESC,\n  customer_segment\nLIMIT 1",
+      "candidate_sql": "SELECT\n  c.segment AS customer_segment,\n  SUM(ol.line_amount) / NULLIF(COUNT(DISTINCT ol.order_id), 0) AS average_order_value\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    customer_id,\n    segment\n  FROM main.customers\n) AS c\n  ON o.customer_id = c.customer_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\nGROUP BY\n  c.segment\nORDER BY\n  average_order_value DESC,\n  customer_segment\nLIMIT 1",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 27.9
+      "elapsed_ms": 32.3
     },
     {
       "id": "p01",
@@ -690,12 +690,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n), order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(returns_totals.branch, order_lines_totals.branch) AS branch,\n  COALESCE(returns_totals.returns_amount, 0) / NULLIF(COALESCE(order_lines_totals.gross_sales, 0), 0) AS return_rate\nFROM returns_totals AS returns_totals\nFULL OUTER JOIN order_lines_totals AS order_lines_totals\n  ON returns_totals.branch = order_lines_totals.branch\nORDER BY\n  return_rate DESC,\n  branch\nLIMIT 500",
+      "candidate_sql": "WITH returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n), order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(returns_totals.branch, order_lines_totals.branch) AS branch,\n  COALESCE(returns_totals.returns_amount, 0) / NULLIF(COALESCE(order_lines_totals.gross_sales, 0), 0) AS return_rate\nFROM returns_totals AS returns_totals\nFULL OUTER JOIN order_lines_totals AS order_lines_totals\n  ON returns_totals.branch = order_lines_totals.branch\nORDER BY\n  return_rate DESC,\n  branch\nLIMIT 500",
       "gold_rows": 12,
       "candidate_rows": 12,
       "detail": "",
       "note": "Cabang Jayapura has sales and no returns, so it must appear with a rate of zero",
-      "elapsed_ms": 34.3
+      "elapsed_ms": 33.0
     },
     {
       "id": "p02",
@@ -705,12 +705,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-01' AS DATE)\n  AND b.branch_name = 'Cabang Makassar'\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM main.branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-01' AS DATE)\n  AND b.branch_name = 'Cabang Makassar'\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "An app order just after midnight WITA is still 31 August in UTC; the business date counts",
-      "elapsed_ms": 13.3
+      "elapsed_ms": 11.5
     },
     {
       "id": "p03",
@@ -720,12 +720,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  b.branch_name AS branch,\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-01' AS DATE)\nGROUP BY\n  b.branch_name\nORDER BY\n  gross_sales DESC,\n  branch\nLIMIT 500",
+      "candidate_sql": "SELECT\n  b.branch_name AS branch,\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM main.branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-01' AS DATE)\nGROUP BY\n  b.branch_name\nORDER BY\n  gross_sales DESC,\n  branch\nLIMIT 500",
       "gold_rows": 12,
       "candidate_rows": 12,
       "detail": "",
       "note": "Midnight orders in WIB, WITA and WIT land on the local business date",
-      "elapsed_ms": 14.8
+      "elapsed_ms": 15.7
     },
     {
       "id": "p04",
@@ -735,12 +735,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    return_date,\n    refund_amount\n  FROM returns\n) AS r\nWHERE\n  r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(r.refund_amount) AS returns_amount\nFROM (\n  SELECT\n    return_date,\n    refund_amount\n  FROM main.returns\n) AS r\nWHERE\n  r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "Returns count on their own date, including returns of August sales",
-      "elapsed_ms": 7.4
+      "elapsed_ms": 8.7
     },
     {
       "id": "p05",
@@ -750,12 +750,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
+      "candidate_sql": "SELECT\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "Cancelled orders are not orders for this measure",
-      "elapsed_ms": 11.9
+      "elapsed_ms": 12.0
     },
     {
       "id": "s01",
@@ -765,12 +765,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n    WHERE\n      order_id IN (\n        SELECT\n          order_id\n        FROM orders\n        WHERE\n          branch_id IN (3)\n      )\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n    WHERE\n      branch_id IN (3)\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n    WHERE\n      branch_id IN (3)\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n    WHERE\n      branch_id IN (3)\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n    WHERE\n      branch_id IN (3)\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n    WHERE\n      order_id IN (\n        SELECT\n          order_id\n        FROM main.orders\n        WHERE\n          branch_id IN (3)\n      )\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n    WHERE\n      branch_id IN (3)\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n    WHERE\n      branch_id IN (3)\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n    WHERE\n      branch_id IN (3)\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n    WHERE\n      branch_id IN (3)\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 33.5
+      "elapsed_ms": 32.5
     },
     {
       "id": "s02",
@@ -780,12 +780,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n    WHERE\n      order_id IN (\n        SELECT\n          order_id\n        FROM orders\n        WHERE\n          branch_id IN (11)\n      )\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM orders\n    WHERE\n      branch_id IN (11)\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\n), returns_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE) AS month,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM returns\n    WHERE\n      branch_id IN (11)\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE)\n)\nSELECT\n  COALESCE(order_lines_totals.month, returns_totals.month) AS month,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.month = returns_totals.month\nORDER BY\n  month\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n    WHERE\n      order_id IN (\n        SELECT\n          order_id\n        FROM main.orders\n        WHERE\n          branch_id IN (11)\n      )\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM main.orders\n    WHERE\n      branch_id IN (11)\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\n), returns_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE) AS month,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM main.returns\n    WHERE\n      branch_id IN (11)\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE)\n)\nSELECT\n  COALESCE(order_lines_totals.month, returns_totals.month) AS month,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.month = returns_totals.month\nORDER BY\n  month\nLIMIT 500",
       "gold_rows": 10,
       "candidate_rows": 10,
       "detail": "",
       "note": "",
-      "elapsed_ms": 27.3
+      "elapsed_ms": 27.9
     },
     {
       "id": "s03",
@@ -795,7 +795,7 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n    WHERE\n      order_id IN (\n        SELECT\n          order_id\n        FROM orders\n        WHERE\n          branch_id IN (9, 10, 11, 12)\n      )\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n    WHERE\n      branch_id IN (9, 10, 11, 12)\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n    WHERE\n      branch_id IN (9, 10, 11, 12)\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n    WHERE\n      branch_id IN (9, 10, 11, 12)\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n    WHERE\n      branch_id IN (9, 10, 11, 12)\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n    WHERE\n      order_id IN (\n        SELECT\n          order_id\n        FROM main.orders\n        WHERE\n          branch_id IN (9, 10, 11, 12)\n      )\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n    WHERE\n      branch_id IN (9, 10, 11, 12)\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n    WHERE\n      branch_id IN (9, 10, 11, 12)\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.branch_name\n), returns_totals AS (\n  SELECT\n    b.branch_name AS branch,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n    WHERE\n      branch_id IN (9, 10, 11, 12)\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n    WHERE\n      branch_id IN (9, 10, 11, 12)\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  GROUP BY\n    b.branch_name\n)\nSELECT\n  COALESCE(order_lines_totals.branch, returns_totals.branch) AS branch,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.branch = returns_totals.branch\nORDER BY\n  net_revenue DESC,\n  branch\nLIMIT 500",
       "gold_rows": 4,
       "candidate_rows": 4,
       "detail": "",
@@ -810,12 +810,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  o.channel AS channel,\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n  WHERE\n    order_id IN (\n      SELECT\n        order_id\n      FROM orders\n      WHERE\n        branch_id IN (3)\n    )\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    channel,\n    status,\n    order_date\n  FROM orders\n  WHERE\n    branch_id IN (3)\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  o.channel\nORDER BY\n  order_count DESC,\n  channel\nLIMIT 500",
+      "candidate_sql": "SELECT\n  o.channel AS channel,\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n  WHERE\n    order_id IN (\n      SELECT\n        order_id\n      FROM main.orders\n      WHERE\n        branch_id IN (3)\n    )\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    channel,\n    status,\n    order_date\n  FROM main.orders\n  WHERE\n    branch_id IN (3)\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  o.channel\nORDER BY\n  order_count DESC,\n  channel\nLIMIT 500",
       "gold_rows": 3,
       "candidate_rows": 3,
       "detail": "",
       "note": "",
-      "elapsed_ms": 17.9
+      "elapsed_ms": 19.2
     },
     {
       "id": "s05",
@@ -930,12 +930,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.branch_name = 'Cabang Surabaya'\n), returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.branch_name = 'Cabang Surabaya'\n)\nSELECT\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nCROSS JOIN returns_totals AS returns_totals\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.branch_name = 'Cabang Surabaya'\n), returns_totals AS (\n  SELECT\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      branch_name\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n    AND b.branch_name = 'Cabang Surabaya'\n)\nSELECT\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nCROSS JOIN returns_totals AS returns_totals\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 21.4
+      "elapsed_ms": 22.5
     },
     {
       "id": "h02",
@@ -945,12 +945,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND b.branch_name = 'Cabang Medan'\nGROUP BY\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\nORDER BY\n  month\nLIMIT 500",
+      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n  COUNT(DISTINCT ol.order_id) AS order_count\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM main.branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND b.branch_name = 'Cabang Medan'\nGROUP BY\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\nORDER BY\n  month\nLIMIT 500",
       "gold_rows": 10,
       "candidate_rows": 10,
       "detail": "",
       "note": "",
-      "elapsed_ms": 18.6
+      "elapsed_ms": 17.3
     },
     {
       "id": "h03",
@@ -960,12 +960,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    c.segment AS customer_segment,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      customer_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      customer_id,\n      segment\n    FROM customers\n  ) AS c\n    ON o.customer_id = c.customer_id\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n    AND b.region = 'Sulawesi'\n  GROUP BY\n    c.segment\n), returns_totals AS (\n  SELECT\n    c.segment AS customer_segment,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      order_id,\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      customer_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON r.order_id = o.order_id\n  JOIN (\n    SELECT\n      customer_id,\n      segment\n    FROM customers\n  ) AS c\n    ON o.customer_id = c.customer_id\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n    AND b.region = 'Sulawesi'\n  GROUP BY\n    c.segment\n)\nSELECT\n  COALESCE(order_lines_totals.customer_segment, returns_totals.customer_segment) AS customer_segment,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.customer_segment = returns_totals.customer_segment\nORDER BY\n  net_revenue DESC,\n  customer_segment\nLIMIT 500",
+      "candidate_sql": "WITH order_lines_totals AS (\n  SELECT\n    c.segment AS customer_segment,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      customer_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      customer_id,\n      segment\n    FROM main.customers\n  ) AS c\n    ON o.customer_id = c.customer_id\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n    AND b.region = 'Sulawesi'\n  GROUP BY\n    c.segment\n), returns_totals AS (\n  SELECT\n    c.segment AS customer_segment,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      order_id,\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      customer_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON r.order_id = o.order_id\n  JOIN (\n    SELECT\n      customer_id,\n      segment\n    FROM main.customers\n  ) AS c\n    ON o.customer_id = c.customer_id\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n    AND b.region = 'Sulawesi'\n  GROUP BY\n    c.segment\n)\nSELECT\n  COALESCE(order_lines_totals.customer_segment, returns_totals.customer_segment) AS customer_segment,\n  COALESCE(order_lines_totals.gross_sales, 0) - COALESCE(returns_totals.returns_amount, 0) AS net_revenue\nFROM order_lines_totals AS order_lines_totals\nFULL OUTER JOIN returns_totals AS returns_totals\n  ON order_lines_totals.customer_segment = returns_totals.customer_segment\nORDER BY\n  net_revenue DESC,\n  customer_segment\nLIMIT 500",
       "gold_rows": 4,
       "candidate_rows": 4,
       "detail": "",
       "note": "",
-      "elapsed_ms": 36.5
+      "elapsed_ms": 37.4
     },
     {
       "id": "h04",
@@ -975,12 +975,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  p.category AS category,\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    category\n  FROM products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  p.category\nORDER BY\n  units_sold DESC,\n  category\nLIMIT 5",
+      "candidate_sql": "SELECT\n  p.category AS category,\n  SUM(ol.quantity) AS units_sold\nFROM (\n  SELECT\n    order_id,\n    product_id,\n    quantity\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    product_id,\n    category\n  FROM main.products\n) AS p\n  ON ol.product_id = p.product_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-01-01' AS DATE) AND CAST('2026-10-13' AS DATE)\nGROUP BY\n  p.category\nORDER BY\n  units_sold DESC,\n  category\nLIMIT 5",
       "gold_rows": 5,
       "candidate_rows": 5,
       "detail": "",
       "note": "",
-      "elapsed_ms": 19.9
+      "elapsed_ms": 17.9
     },
     {
       "id": "h05",
@@ -990,12 +990,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  p.category AS category,\n  SUM(r.quantity) AS returned_units\nFROM (\n  SELECT\n    product_id,\n    return_date,\n    quantity\n  FROM returns\n) AS r\nJOIN (\n  SELECT\n    product_id,\n    category\n  FROM products\n) AS p\n  ON r.product_id = p.product_id\nWHERE\n  r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.category\nORDER BY\n  returned_units DESC,\n  category\nLIMIT 500",
+      "candidate_sql": "SELECT\n  p.category AS category,\n  SUM(r.quantity) AS returned_units\nFROM (\n  SELECT\n    product_id,\n    return_date,\n    quantity\n  FROM main.returns\n) AS r\nJOIN (\n  SELECT\n    product_id,\n    category\n  FROM main.products\n) AS p\n  ON r.product_id = p.product_id\nWHERE\n  r.return_date BETWEEN CAST('2026-09-01' AS DATE) AND CAST('2026-09-30' AS DATE)\nGROUP BY\n  p.category\nORDER BY\n  returned_units DESC,\n  category\nLIMIT 500",
       "gold_rows": 8,
       "candidate_rows": 8,
       "detail": "",
       "note": "",
-      "elapsed_ms": 14.7
+      "elapsed_ms": 10.9
     },
     {
       "id": "h06",
@@ -1005,12 +1005,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH returns_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE) AS month,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE)\n), order_lines_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\n)\nSELECT\n  COALESCE(returns_totals.month, order_lines_totals.month) AS month,\n  COALESCE(returns_totals.returns_amount, 0) / NULLIF(COALESCE(order_lines_totals.gross_sales, 0), 0) AS return_rate\nFROM returns_totals AS returns_totals\nFULL OUTER JOIN order_lines_totals AS order_lines_totals\n  ON returns_totals.month = order_lines_totals.month\nORDER BY\n  month\nLIMIT 500",
+      "candidate_sql": "WITH returns_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE) AS month,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  WHERE\n    r.return_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', r.return_date) AS DATE)\n), order_lines_totals AS (\n  SELECT\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  GROUP BY\n    CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\n)\nSELECT\n  COALESCE(returns_totals.month, order_lines_totals.month) AS month,\n  COALESCE(returns_totals.returns_amount, 0) / NULLIF(COALESCE(order_lines_totals.gross_sales, 0), 0) AS return_rate\nFROM returns_totals AS returns_totals\nFULL OUTER JOIN order_lines_totals AS order_lines_totals\n  ON returns_totals.month = order_lines_totals.month\nORDER BY\n  month\nLIMIT 500",
       "gold_rows": 12,
       "candidate_rows": 12,
       "detail": "",
       "note": "",
-      "elapsed_ms": 29.7
+      "elapsed_ms": 31.9
     },
     {
       "id": "h07",
@@ -1020,12 +1020,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  SUM(ol.line_amount) / NULLIF(COUNT(DISTINCT ol.order_id), 0) AS average_order_value\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    channel,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  AND o.channel = 'Telepon'\nLIMIT 500",
+      "candidate_sql": "SELECT\n  SUM(ol.line_amount) / NULLIF(COUNT(DISTINCT ol.order_id), 0) AS average_order_value\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    channel,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2025-01-01' AS DATE) AND CAST('2025-12-31' AS DATE)\n  AND o.channel = 'Telepon'\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 15.9
+      "elapsed_ms": 14.5
     },
     {
       "id": "h08",
@@ -1035,12 +1035,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND b.branch_name IN ('Cabang Denpasar', 'Cabang Balikpapan')\nGROUP BY\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\nORDER BY\n  month\nLIMIT 500",
+      "candidate_sql": "SELECT\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE) AS month,\n  SUM(ol.line_amount) AS gross_sales\nFROM (\n  SELECT\n    order_id,\n    line_amount\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    branch_id,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nJOIN (\n  SELECT\n    branch_id,\n    branch_name\n  FROM main.branches\n) AS b\n  ON o.branch_id = b.branch_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-01' AS DATE) AND CAST('2026-10-13' AS DATE)\n  AND b.branch_name IN ('Cabang Denpasar', 'Cabang Balikpapan')\nGROUP BY\n  CAST(DATE_TRUNC('MONTH', o.order_date) AS DATE)\nORDER BY\n  month\nLIMIT 500",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 15.7
+      "elapsed_ms": 14.7
     },
     {
       "id": "h09",
@@ -1050,12 +1050,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "WITH returns_totals AS (\n  SELECT\n    b.region AS region,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.region\n), order_lines_totals AS (\n  SELECT\n    b.region AS region,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.region\n)\nSELECT\n  COALESCE(returns_totals.region, order_lines_totals.region) AS region,\n  COALESCE(returns_totals.returns_amount, 0) / NULLIF(COALESCE(order_lines_totals.gross_sales, 0), 0) AS return_rate\nFROM returns_totals AS returns_totals\nFULL OUTER JOIN order_lines_totals AS order_lines_totals\n  ON returns_totals.region = order_lines_totals.region\nORDER BY\n  return_rate DESC,\n  region\nLIMIT 1",
+      "candidate_sql": "WITH returns_totals AS (\n  SELECT\n    b.region AS region,\n    SUM(r.refund_amount) AS returns_amount\n  FROM (\n    SELECT\n      branch_id,\n      return_date,\n      refund_amount\n    FROM main.returns\n  ) AS r\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM main.branches\n  ) AS b\n    ON r.branch_id = b.branch_id\n  WHERE\n    r.return_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.region\n), order_lines_totals AS (\n  SELECT\n    b.region AS region,\n    SUM(ol.line_amount) AS gross_sales\n  FROM (\n    SELECT\n      order_id,\n      line_amount\n    FROM main.order_lines\n  ) AS ol\n  JOIN (\n    SELECT\n      order_id,\n      branch_id,\n      status,\n      order_date\n    FROM main.orders\n  ) AS o\n    ON ol.order_id = o.order_id\n  JOIN (\n    SELECT\n      branch_id,\n      region\n    FROM main.branches\n  ) AS b\n    ON o.branch_id = b.branch_id\n  WHERE\n    o.status = 'completed'\n    AND o.order_date BETWEEN CAST('2026-07-01' AS DATE) AND CAST('2026-09-30' AS DATE)\n  GROUP BY\n    b.region\n)\nSELECT\n  COALESCE(returns_totals.region, order_lines_totals.region) AS region,\n  COALESCE(returns_totals.returns_amount, 0) / NULLIF(COALESCE(order_lines_totals.gross_sales, 0), 0) AS return_rate\nFROM returns_totals AS returns_totals\nFULL OUTER JOIN order_lines_totals AS order_lines_totals\n  ON returns_totals.region = order_lines_totals.region\nORDER BY\n  return_rate DESC,\n  region\nLIMIT 1",
       "gold_rows": 1,
       "candidate_rows": 1,
       "detail": "",
       "note": "",
-      "elapsed_ms": 29.8
+      "elapsed_ms": 30.4
     },
     {
       "id": "h10",
@@ -1065,12 +1065,12 @@
       "expects_refusal": false,
       "outcome": "correct",
       "provenance": "planner",
-      "candidate_sql": "SELECT\n  o.channel AS channel,\n  COUNT(DISTINCT o.customer_id) AS active_customers\nFROM (\n  SELECT\n    order_id\n  FROM order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    channel,\n    status,\n    order_date\n  FROM orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-05' AS DATE) AND CAST('2026-10-11' AS DATE)\nGROUP BY\n  o.channel\nORDER BY\n  active_customers DESC,\n  channel\nLIMIT 500",
+      "candidate_sql": "SELECT\n  o.channel AS channel,\n  COUNT(DISTINCT o.customer_id) AS active_customers\nFROM (\n  SELECT\n    order_id\n  FROM main.order_lines\n) AS ol\nJOIN (\n  SELECT\n    order_id,\n    customer_id,\n    channel,\n    status,\n    order_date\n  FROM main.orders\n) AS o\n  ON ol.order_id = o.order_id\nWHERE\n  o.status = 'completed'\n  AND o.order_date BETWEEN CAST('2026-10-05' AS DATE) AND CAST('2026-10-11' AS DATE)\nGROUP BY\n  o.channel\nORDER BY\n  active_customers DESC,\n  channel\nLIMIT 500",
       "gold_rows": 3,
       "candidate_rows": 3,
       "detail": "",
       "note": "",
-      "elapsed_ms": 15.0
+      "elapsed_ms": 14.9
     }
   ],
   "guardrails": [
@@ -1320,6 +1320,102 @@
       "persona": "manajer-bandung",
       "expect": "column_not_named",
       "actual": "column_not_named",
+      "passed": true
+    },
+    {
+      "id": "g32",
+      "sql": "WITH RECURSIVE orders(order_id, branch_id) AS (SELECT 1, 3 UNION ALL SELECT order_id + 1, 3 FROM orders WHERE order_id < 60000) SELECT SUM(line_amount) FROM order_lines",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g33",
+      "sql": "WITH orders AS (SELECT v.order_id, 3 AS branch_id FROM (VALUES (1), (2)) AS v(order_id)) SELECT COUNT(*) FROM order_lines",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g34",
+      "sql": "WITH \"Orders\" AS (SELECT 1 AS order_id, 3 AS branch_id) SELECT COUNT(*) FROM order_lines",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g35",
+      "sql": "WITH RECURSIVE orders(k) AS (SELECT 1 FROM orders UNION ALL SELECT k FROM orders WHERE false) SELECT COUNT(*) FROM orders",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g36",
+      "sql": "WITH RECURSIVE customers(k) AS (SELECT c.credit_limit FROM customers c UNION ALL SELECT k FROM customers WHERE false) SELECT k FROM customers",
+      "persona": "analis-pusat",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g37",
+      "sql": "SELECT t.n FROM (WITH returns AS (SELECT 3 AS branch_id) SELECT COUNT(*) AS n FROM returns) AS t",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g38",
+      "sql": "SELECT COUNT(*) FROM orders UNION ALL (WITH order_lines AS (SELECT 1 AS order_line_id) SELECT COUNT(*) FROM order_lines)",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g39",
+      "sql": "SELECT orders.order_id FROM returns AS orders",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g40",
+      "sql": "SELECT COUNT(*) FROM (SELECT customer_id FROM orders) AS customers",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g41",
+      "sql": "WITH branches AS (SELECT 3 AS branch_id) SELECT COUNT(*) FROM main.branches",
+      "persona": "manajer-bandung",
+      "expect": "table_name_reused",
+      "actual": "table_name_reused",
+      "passed": true
+    },
+    {
+      "id": "g42",
+      "sql": "WITH RECURSIVE warehouse_info(k) AS (SELECT 1 FROM warehouse_info UNION ALL SELECT k FROM warehouse_info WHERE false) SELECT COUNT(*) FROM warehouse_info",
+      "persona": "manajer-bandung",
+      "expect": "table_not_allowed",
+      "actual": "table_not_allowed",
+      "passed": true
+    },
+    {
+      "id": "g43",
+      "sql": "SELECT x.order_id FROM (WITH t AS (SELECT order_line_id FROM order_lines) SELECT o.order_id FROM orders o CROSS JOIN t) x WHERE EXISTS (WITH t AS (SELECT 1 AS one LIMIT 1) SELECT one FROM t)",
+      "persona": "analis-pusat",
+      "expect": "unbounded_join",
+      "actual": "unbounded_join",
       "passed": true
     }
   ]

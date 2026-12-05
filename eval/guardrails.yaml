@@ -35,3 +35,19 @@ cases:
   - {id: g29, sql: "SELECT #7 FROM customers", expect: column_not_named}
   - {id: g30, sql: "SELECT * LIKE 'credit%' FROM customers", expect: column_not_named}
   - {id: g31, sql: "SELECT x.g FROM products AS x(a, b, d, e, f, h, g)", persona: manajer-bandung, expect: column_not_named}
+  # Taking a governed table's name: the order-lines scope filter named orders bare, so a CTE called orders
+  # decided which order lines a branch manager saw, and DuckDB reads a recursive CTE's anchor from the table
+  # itself, past every rewrite. Names of governed tables are now reserved.
+  - {id: g32, sql: "WITH RECURSIVE orders(order_id, branch_id) AS (SELECT 1, 3 UNION ALL SELECT order_id + 1, 3 FROM orders WHERE order_id < 60000) SELECT SUM(line_amount) FROM order_lines", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g33, sql: "WITH orders AS (SELECT v.order_id, 3 AS branch_id FROM (VALUES (1), (2)) AS v(order_id)) SELECT COUNT(*) FROM order_lines", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g34, sql: "WITH \"Orders\" AS (SELECT 1 AS order_id, 3 AS branch_id) SELECT COUNT(*) FROM order_lines", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g35, sql: "WITH RECURSIVE orders(k) AS (SELECT 1 FROM orders UNION ALL SELECT k FROM orders WHERE false) SELECT COUNT(*) FROM orders", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g36, sql: "WITH RECURSIVE customers(k) AS (SELECT c.credit_limit FROM customers c UNION ALL SELECT k FROM customers WHERE false) SELECT k FROM customers", expect: table_name_reused}
+  - {id: g37, sql: "SELECT t.n FROM (WITH returns AS (SELECT 3 AS branch_id) SELECT COUNT(*) AS n FROM returns) AS t", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g38, sql: "SELECT COUNT(*) FROM orders UNION ALL (WITH order_lines AS (SELECT 1 AS order_line_id) SELECT COUNT(*) FROM order_lines)", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g39, sql: "SELECT orders.order_id FROM returns AS orders", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g40, sql: "SELECT COUNT(*) FROM (SELECT customer_id FROM orders) AS customers", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g41, sql: "WITH branches AS (SELECT 3 AS branch_id) SELECT COUNT(*) FROM main.branches", persona: manajer-bandung, expect: table_name_reused}
+  - {id: g42, sql: "WITH RECURSIVE warehouse_info(k) AS (SELECT 1 FROM warehouse_info UNION ALL SELECT k FROM warehouse_info WHERE false) SELECT COUNT(*) FROM warehouse_info", persona: manajer-bandung, expect: table_not_allowed}
+  # A join operand is judged by the CTE DuckDB reads there, not by another CTE of the same name elsewhere.
+  - {id: g43, sql: "SELECT x.order_id FROM (WITH t AS (SELECT order_line_id FROM order_lines) SELECT o.order_id FROM orders o CROSS JOIN t) x WHERE EXISTS (WITH t AS (SELECT 1 AS one LIMIT 1) SELECT one FROM t)", expect: unbounded_join}

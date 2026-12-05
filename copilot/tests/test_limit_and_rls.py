@@ -79,7 +79,7 @@ def test_an_analyst_query_is_projected_but_not_filtered(parts, analyst):
     assert guarded.scoped_tables == ()
     assert "IN (" not in guarded.sql
     subquery = sqlglot.parse_one(guarded.sql, read="duckdb").find(sqlglot.exp.Subquery)
-    assert subquery.this.sql(dialect="duckdb") == "SELECT order_id FROM orders"
+    assert subquery.this.sql(dialect="duckdb") == "SELECT order_id FROM main.orders"
 
 
 def test_every_table_holds_only_the_visible_columns_the_query_uses_for_every_role(parts, analyst, bandung):
@@ -108,7 +108,7 @@ def test_a_protected_table_becomes_a_filtered_subquery_under_the_same_alias(part
     tree = sqlglot.parse_one(guarded.sql, read="duckdb")
     subquery = tree.find(sqlglot.exp.Subquery)
     assert subquery.alias == "o"
-    assert subquery.this.sql(dialect="duckdb") == "SELECT order_number FROM orders WHERE branch_id IN (3)"
+    assert subquery.this.sql(dialect="duckdb") == "SELECT order_number FROM main.orders WHERE branch_id IN (3)"
     assert guarded.injected[0] == "branch_id IN (3)"
 
 
@@ -121,13 +121,21 @@ def test_every_reference_is_rewritten_in_self_joins_subqueries_and_unions(parts,
     assert set(guarded.scoped_tables) == {"orders", "returns"}
 
 
-def test_a_cte_named_like_a_table_cannot_dodge_the_filter(parts, bandung):
-    sql = "WITH orders AS (SELECT order_id FROM returns) SELECT order_id FROM ORDERS"
-    guarded = check(parts, sql, bandung)
-    assert guarded.scoped_tables == ("returns",)
-    assert parts.warehouse.query(guarded.sql) == parts.warehouse.query(
-        "SELECT order_id FROM returns WHERE branch_id = 3 LIMIT 500"
-    )
+def test_every_table_the_rewrite_names_is_schema_qualified(parts, bandung):
+    """No CTE or alias can capture ``main.orders``, so each injected reference reads the warehouse table."""
+    sql = """WITH lines AS (SELECT order_id, line_amount FROM order_lines)
+             SELECT c.segment, SUM(l.line_amount) FROM lines l JOIN orders o ON l.order_id = o.order_id
+             JOIN customers c ON o.customer_id = c.customer_id
+             WHERE o.order_id NOT IN (SELECT order_id FROM returns) GROUP BY 1"""
+    tree = sqlglot.parse_one(check(parts, sql, bandung).sql, read="duckdb")
+    tables = [(table.db, table.name) for table in tree.find_all(sqlglot.exp.Table) if table.name != "lines"]
+    assert sorted(tables) == [
+        ("main", "customers"),
+        ("main", "order_lines"),
+        ("main", "orders"),
+        ("main", "orders"),
+        ("main", "returns"),
+    ]
 
 
 def test_a_left_join_stays_a_left_join(parts, bandung):
@@ -141,8 +149,8 @@ def test_a_left_join_stays_a_left_join(parts, bandung):
 
 def test_order_lines_are_scoped_through_their_order(parts, bandung):
     guarded = check(parts, "SELECT SUM(line_amount) FROM order_lines", bandung)
-    assert "order_id IN (" in guarded.sql
-    assert "branch_id IN (3)" in guarded.sql
+    keys = sqlglot.parse_one(guarded.sql, read="duckdb").find(sqlglot.exp.In).args["query"].this
+    assert keys.sql(dialect="duckdb") == "SELECT order_id FROM main.orders WHERE branch_id IN (3)"
     scoped = parts.warehouse.query(guarded.sql)[0][0]
     expected = parts.warehouse.query(
         "SELECT SUM(line_amount) FROM order_lines JOIN orders USING (order_id) WHERE branch_id = 3"
@@ -177,12 +185,12 @@ def test_unprotected_tables_are_left_alone(parts, bandung):
 
 def test_the_scoped_subquery_projects_only_columns_the_query_uses(parts, bandung):
     guarded = check(parts, "SELECT o.channel FROM orders o", bandung)
-    assert "SELECT\n    channel\n  FROM orders" in guarded.sql
+    assert "SELECT\n    channel\n  FROM main.orders" in guarded.sql
 
 
 def test_a_pivot_and_a_sample_survive_the_rewrite_under_row_scope(parts, bandung):
     pivot = check(parts, "SELECT * FROM orders PIVOT (COUNT(*) FOR channel IN ('Telepon'))", bandung)
     assert {row[2] for row in parts.warehouse.query(pivot.sql)} == {3}
     sample = check(parts, "SELECT COUNT(*) FROM orders TABLESAMPLE 10 PERCENT", bandung)
-    assert "FROM orders TABLESAMPLE" in sample.sql
+    assert "FROM main.orders TABLESAMPLE" in sample.sql
     assert "branch_id IN (3)" in sample.sql

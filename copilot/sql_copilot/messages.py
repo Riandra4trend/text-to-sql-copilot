@@ -44,6 +44,7 @@ RULE_MULTIPLE_STATEMENTS: Final = "multiple_statements"
 RULE_NOT_A_QUERY: Final = "not_a_query"
 RULE_FORBIDDEN_OPERATION: Final = "forbidden_operation"
 RULE_TABLE_NOT_ALLOWED: Final = "table_not_allowed"
+RULE_TABLE_NAME_REUSED: Final = "table_name_reused"
 RULE_COLUMN_NOT_ALLOWED: Final = "column_not_allowed"
 RULE_COLUMN_NOT_NAMED: Final = "column_not_named"
 RULE_FUNCTION_NOT_ALLOWED: Final = "function_not_allowed"
@@ -55,6 +56,8 @@ RULE_MESSAGES: Final[dict[str, str]] = {
     RULE_NOT_A_QUERY: "Only a single SELECT query may run; this statement would change or administer data.",
     RULE_FORBIDDEN_OPERATION: "The query contains an operation that changes data, files or settings.",
     RULE_TABLE_NOT_ALLOWED: "Only tables declared in the semantic layer may be queried.",
+    RULE_TABLE_NAME_REUSED: "A CTE, subquery or alias may not take the name of a table in the semantic layer. "
+    "Choose another name.",
     RULE_COLUMN_NOT_ALLOWED: "This column is not available to your role.",
     RULE_COLUMN_NOT_NAMED: "Columns must be read by name; a whole row, a column position or a column pattern is "
     "not allowed.",

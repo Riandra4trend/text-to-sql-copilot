@@ -1,19 +1,20 @@
 """Allow-lists for tables and functions, decided on the syntax tree before any column is resolved.
 
-Only tables declared in the semantic layer, in the main schema, may be read. Every function call must be on the
-allow-list; operators such as AND, and predicates such as EXISTS, are functions to sqlglot but not here.
-Columns are resolved per role in ``columns.py``.
+Only tables declared in the semantic layer, in the main schema, may be read; which names read a table rather than
+a CTE is decided in ``names.py``, the way DuckDB decides it. Every function call must be on the allow-list;
+operators such as AND, and predicates such as EXISTS, are functions to sqlglot but not here. Columns are resolved
+per role in ``columns.py``.
 """
 
 from __future__ import annotations
 
 from sqlglot import exp
-from sqlglot.optimizer.scope import traverse_scope
 
 from .. import messages
 from .model import Violation
+from .names import CATALOGUE_SCHEMA, base_tables
 
-ALLOWED_SCHEMAS = frozenset({"", "main"})
+ALLOWED_SCHEMAS = frozenset({"", CATALOGUE_SCHEMA})
 ALLOWED_FUNCTIONS = frozenset(
     {
         "ABS",
@@ -124,14 +125,6 @@ def function_violations(tree: exp.Expression) -> list[Violation]:
     return [
         Violation(rule=messages.RULE_FUNCTION_NOT_ALLOWED, subject=name) for name in sorted(names - ALLOWED_FUNCTIONS)
     ]
-
-
-def base_tables(tree: exp.Expression) -> list[exp.Table]:
-    """Table nodes that name a real table (not a CTE), found by scope analysis on normalised identifiers."""
-    found: list[exp.Table] = []
-    for scope in traverse_scope(tree):
-        found += [source for source in scope.sources.values() if isinstance(source, exp.Table)]
-    return found
 
 
 def table_violations(tree: exp.Expression, allowed: frozenset[str]) -> list[Violation]:

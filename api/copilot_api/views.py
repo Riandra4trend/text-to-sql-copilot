@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from sql_copilot.guardrails.allowlist import ALLOWED_FUNCTIONS
+from sql_copilot.guardrails.names import CATALOGUE_SCHEMA
 from sql_copilot.parts import CopilotParts
 from sql_copilot.personas import Persona
 from sql_copilot.planner.periods import resolve_relative
@@ -118,7 +119,7 @@ def guardrail_view(layer: SemanticLayer) -> dict[str, Any]:
     policies = []
     for policy in layer.access.row_policies:
         rule = (
-            f"{policy.via.column} IN (SELECT {policy.via.key} FROM {policy.via.table} ...)"
+            f"{policy.via.column} IN (SELECT {policy.via.key} FROM {CATALOGUE_SCHEMA}.{policy.via.table} ...)"
             if policy.via
             else f"{policy.column} IN (your branches)"
         )

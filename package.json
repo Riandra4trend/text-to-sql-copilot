@@ -1,6 +1,6 @@
 {
   "name": "text-to-sql-copilot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Text-to-SQL Copilot prototype. This version is the single product version of every component",
   "scripts": {

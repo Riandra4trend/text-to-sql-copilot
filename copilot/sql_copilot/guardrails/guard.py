@@ -1,9 +1,10 @@
 """One pipeline for every statement, whoever wrote it: the planner, a language model or the user.
 
-Order matters. The raw tree is judged first (one query, nothing that writes, no table functions, allowed
-tables and functions); columns are then resolved against the role's schema, and every column must be read by
-name; joins are checked on the resolved tree; and only a statement that passed all of that is rewritten (each
-table it reads narrowed to the role's visible columns and, for a scoped user, to their rows) and capped.
+Order matters. The raw tree is judged first (one query, nothing that writes, no table functions, no CTE or alias
+that takes a governed table's name, allowed tables and functions); columns are then resolved against the role's
+schema, and every column must be read by name; joins are checked on the resolved tree; and only a statement that
+passed all of that is rewritten (each table it reads narrowed to the role's visible columns and, for a scoped
+user, to their rows) and capped.
 """
 
 from __future__ import annotations
@@ -21,24 +22,21 @@ from .columns import has_star_projection, qualify_for_role, unnamed_columns
 from .joins import unbounded_joins
 from .limit import enforce_limit
 from .model import GuardedQuery, Notice, notice
+from .names import base_tables, reused_table_names
 from .rls import secure_relations
 from .statement import forbidden_nodes, parse_single_query, refuse, table_functions
 
 
 def _lineage(tree: exp.Expression) -> tuple[list[str], list[str]]:
-    tables: list[str] = []
-    columns: list[str] = []
+    tables = base_tables(tree)
+    found = {id(table) for table in tables}
+    columns: set[str] = set()
     for scope in traverse_scope(tree):
-        for source in scope.sources.values():
-            if isinstance(source, exp.Table) and source.name not in tables:
-                tables.append(source.name)
         for column in scope.columns:
             origin = scope.sources.get(column.table)
-            if isinstance(origin, exp.Table):
-                name = f"{origin.name}.{column.name}"
-                if name not in columns:
-                    columns.append(name)
-    return sorted(tables), sorted(columns)
+            if isinstance(origin, exp.Table) and id(origin) in found:
+                columns.add(f"{origin.name}.{column.name}")
+    return sorted({table.name for table in tables}), sorted(columns)
 
 
 class Guardrails:
@@ -52,6 +50,7 @@ class Guardrails:
         tree = normalize_identifiers(parse_single_query(sql), dialect=DIALECT)
         violations = forbidden_nodes(tree) + table_functions(tree)
         if not violations:
+            violations += reused_table_names(tree, self._tables)
             violations += table_violations(tree, self._tables) + function_violations(tree)
         if violations:
             raise refuse(violations, sql)

@@ -15,7 +15,7 @@ def test_health_names_the_version_and_the_data_date(client):
     assert body == {
         "status": "ok",
         "service": "copilot-api",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "as_of": "2026-10-14",
         "data_through": "2026-10-13",
         "model": "none",
@@ -123,7 +123,7 @@ def test_read_only_views(client):
     assert (len(erd["entities"]), len(erd["relations"])) == (6, 9)
     roles = {role["name"]: role for role in client.get("/api/guardrails").json()["roles"]}
     assert roles["branch_manager"]["hidden_columns"] == ["order_lines.unit_cost"]
-    assert client.get("/api/evaluation").json()["summary"]["guardrail_passed"] == 31
+    assert client.get("/api/evaluation").json()["summary"]["guardrail_passed"] == 43
 
 
 def test_a_missing_report_is_a_typed_not_found(api_settings, copilot, tmp_path):

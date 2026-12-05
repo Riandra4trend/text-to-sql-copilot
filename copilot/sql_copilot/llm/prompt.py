@@ -22,6 +22,7 @@ MAX_MEMBERS = 15
 RULES = """You write one DuckDB SELECT statement that answers a business question about a retail distributor.
 Rules:
 - Use only the tables and columns listed below, and name the columns you need instead of SELECT *.
+- Give every CTE, subquery and table alias a name of its own; a table's name is reserved for that table.
 - Reply with exactly one SELECT statement in a ```sql block and nothing else.
 - Business dates are order_date and return_date (the branch's local date); never derive dates from ordered_at.
 - Use the measure definitions exactly as written, including their filters and their date columns.

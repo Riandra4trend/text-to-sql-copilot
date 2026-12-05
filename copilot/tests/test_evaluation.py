@@ -86,7 +86,7 @@ def test_the_dataset_has_about_fifty_questions_with_gold_sql():
     assert all(case.gold or case.expect_error for case in cases)
     assert len({case.id for case in cases}) == len(cases)
     guardrails = load_guardrail_cases()
-    assert len(guardrails) == 31
+    assert len(guardrails) == 43
     assert len({case.id for case in guardrails}) == len(guardrails)
 
 

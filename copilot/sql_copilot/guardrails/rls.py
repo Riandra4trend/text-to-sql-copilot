@@ -5,9 +5,14 @@ alias that projects only the role's visible columns the query uses. Whatever way
 even one the checks did not foresee, the relation holds no hidden column. When the principal is scoped and the
 table has a row policy, the subquery is also filtered to the principal's branches. Rewriting each reference,
 rather than adding one outer WHERE, covers CTEs, subqueries, unions and self-joins, and keeps a LEFT JOIN a LEFT
-JOIN. References are found by scope analysis on normalised names, so an upper-case ORDERS or a CTE that reuses a
-table's name cannot slip past the filter. A TABLESAMPLE moves inside with the table, and a PIVOT stays on the
-relation and is given every visible column, because a PIVOT groups by all the columns it receives.
+JOIN. References are found the way DuckDB resolves names (``names.py``), so an upper-case ORDERS, a schema-qualified
+main.orders or a recursive CTE's anchor cannot slip past the filter, and a CTE is never taken for a table.
+
+Every table the rewrite itself names is schema-qualified (``FROM main.orders``), including the key subquery that
+scopes order lines through their orders. DuckDB resolves a schema-qualified name in the catalogue only, so no CTE
+or alias in the statement can capture an injected reference, even one the reserved-name check did not refuse. A
+TABLESAMPLE moves inside with the table, and a PIVOT stays on the relation and is given every visible column,
+because a PIVOT groups by all the columns it receives.
 """
 
 from __future__ import annotations
@@ -17,7 +22,7 @@ from sqlglot import exp
 from ..access import Principal
 from ..semantic.layer import DIALECT, SemanticLayer
 from ..semantic.model import RowPolicySpec
-from .allowlist import base_tables
+from .names import base_tables, catalogue_table
 
 
 def _scope_condition(column: exp.Column, branch_ids: tuple[int, ...]) -> exp.Expression:
@@ -31,7 +36,7 @@ def _policy_filter(layer: SemanticLayer, policy: RowPolicySpec, branch_ids: tupl
         return _scope_condition(exp.column(policy.column or ""), branch_ids)
     parent = layer.row_policy(policy.via.table)
     parent_filter = _policy_filter(layer, parent, branch_ids) if parent else exp.true()
-    keys = exp.select(exp.column(policy.via.key)).from_(policy.via.table).where(parent_filter)
+    keys = exp.select(exp.column(policy.via.key)).from_(catalogue_table(policy.via.table)).where(parent_filter)
     return exp.In(this=exp.column(policy.via.column), query=exp.Subquery(this=keys))
 
 
@@ -57,7 +62,7 @@ def _projection(table: exp.Table, visible: tuple[str, ...], used: set[str]) -> t
 
 
 def _source(table: exp.Table) -> exp.Table:
-    inner = exp.Table(this=exp.to_identifier(table.name))
+    inner = catalogue_table(table.name)
     sample = table.args.get("sample")
     if sample is not None:
         inner.set("sample", sample)

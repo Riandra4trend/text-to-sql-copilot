@@ -232,6 +232,14 @@ def test_a_lateral_subquery_that_links_nothing_is_refused(parts, analyst, sql):
     assert refusal(parts, sql, analyst) == [("unbounded_join", "l")]
 
 
+def test_a_join_is_judged_by_the_cte_it_reads_not_one_of_the_same_name_elsewhere(parts, analyst):
+    """The CTE ``t`` beside the cross join is every order line; the one-row ``t`` lives in another scope."""
+    sql = """SELECT x.order_id FROM (WITH t AS (SELECT order_line_id FROM order_lines)
+                                     SELECT o.order_id FROM orders o CROSS JOIN t) x
+             WHERE EXISTS (WITH t AS (SELECT 1 AS one LIMIT 1) SELECT one FROM t)"""
+    assert refusal(parts, sql, analyst) == [("unbounded_join", "t")]
+
+
 def test_identifiers_are_case_insensitive_like_duckdb(parts, analyst):
     assert refusal(parts, 'SELECT "CREDIT_LIMIT" FROM CUSTOMERS', analyst) == [
         ("column_not_allowed", "customers.credit_limit")
